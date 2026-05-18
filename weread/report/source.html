@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>微信读书 Skill · 产品与工程研究报告</title>
+<style>
+/* ========== 颜色变量 ========== */
+:root {
+  --orange-deep: #E85D04;
+  --orange-vivid: #FF6B35;
+  --orange-soft: #FFB088;
+  --orange-bg: #FFF4EC;
+  --orange-line: #FFE0CC;
+  --ink: #1A1A1A;
+  --gray-strong: #3D3D3D;
+  --gray: #6B6B6B;
+  --gray-light: #B8B8B8;
+  --bg-soft: #FAFAFA;
+  --border: #ECECEC;
+  --code-bg: #1F1F1F;
+  --code-fg: #E6E6E6;
+}
+
+/* ========== Page Setup ========== */
+@page {
+  size: A4;
+  margin: 22mm 18mm 22mm 18mm;
+  @top-left {
+    content: string(chapter-name);
+    font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+    font-size: 8.5pt;
+    color: var(--gray);
+    letter-spacing: 0.05em;
+  }
+  @top-right {
+    content: "微信读书 Skill 研究报告";
+    font-family: "PingFang SC", -apple-system, sans-serif;
+    font-size: 8.5pt;
+    color: var(--gray);
+  }
+  @bottom-right {
+    content: counter(page);
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 9pt;
+    color: var(--orange-deep);
+    font-weight: 600;
+  }
+  @bottom-left {
+    content: "© 2026 · libaoming2@gmail.com";
+    font-family: "PingFang SC", sans-serif;
+    font-size: 7.5pt;
+    color: var(--gray-light);
+  }
+}
+
+@page :first {
+  margin: 0;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+@page toc {
+  @top-left { content: "目录"; }
+}
+
+/* ========== Base ========== */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system,
+               BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  font-size: 10.5pt;
+  line-height: 1.72;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Cover ========== */
+.cover {
+  page-break-after: always;
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #E85D04 0%, #FF6B35 50%, #FF8C42 100%);
+  color: #fff;
+  overflow: hidden;
+}
+
+.cover::before {
+  content: "";
+  position: absolute;
+  top: -60mm;
+  right: -60mm;
+  width: 180mm;
+  height: 180mm;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 70%);
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  bottom: -40mm;
+  left: -30mm;
+  width: 120mm;
+  height: 120mm;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 70%);
+}
+
+.cover-inner {
+  position: relative;
+  z-index: 2;
+  padding: 32mm 24mm;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cover-badge {
+  display: inline-block;
+  padding: 6pt 14pt;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 100pt;
+  font-size: 9pt;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.cover-title {
+  font-size: 52pt;
+  font-weight: 800;
+  line-height: 1.05;
+  margin-top: 90mm;
+  letter-spacing: -0.02em;
+}
+
+.cover-title .accent {
+  display: block;
+  color: #FFE0CC;
+  font-size: 22pt;
+  font-weight: 400;
+  margin-top: 6mm;
+  letter-spacing: 0.02em;
+}
+
+.cover-sub {
+  margin-top: 12mm;
+  font-size: 13pt;
+  font-weight: 300;
+  max-width: 130mm;
+  line-height: 1.55;
+  color: rgba(255,255,255,0.95);
+}
+
+.cover-meta {
+  border-top: 1px solid rgba(255,255,255,0.3);
+  padding-top: 6mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 9.5pt;
+  color: rgba(255,255,255,0.9);
+}
+
+.cover-meta-block { line-height: 1.6; }
+.cover-meta-block .k {
+  display: block;
+  font-size: 7.5pt;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 2pt;
+}
+
+.cover-tag-row {
+  margin-top: 6mm;
+  display: flex;
+  gap: 8pt;
+}
+.cover-tag {
+  display: inline-block;
+  padding: 3pt 10pt;
+  background: rgba(0,0,0,0.18);
+  border-radius: 4pt;
+  font-size: 8.5pt;
+  font-family: "SF Mono", Menlo, monospace;
+}
+
+/* ========== TOC ========== */
+.toc {
+  page: toc;
+  page-break-after: always;
+}
+
+.toc h2 {
+  font-size: 26pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 4mm 0;
+  letter-spacing: -0.01em;
+}
+
+.toc-line {
+  width: 30mm;
+  height: 3pt;
+  background: var(--orange-deep);
+  margin-bottom: 12mm;
+}
+
+.toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: toc;
+}
+
+.toc ol li {
+  counter-increment: toc;
+  display: flex;
+  align-items: baseline;
+  padding: 5pt 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 11pt;
+}
+
+.toc ol li::before {
+  content: counter(toc, decimal-leading-zero);
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 9pt;
+  color: var(--orange-deep);
+  width: 16mm;
+  font-weight: 600;
+}
+
+.toc ol li .title { flex: 1; color: var(--gray-strong); font-weight: 500; }
+.toc ol li .sub { color: var(--gray); font-size: 9.5pt; margin-left: 8pt; }
+
+/* ========== Chapter ========== */
+.chapter {
+  page-break-before: always;
+  string-set: chapter-name attr(data-name);
+}
+
+.chapter-header {
+  margin-bottom: 14mm;
+  padding-bottom: 8mm;
+  border-bottom: 2pt solid var(--ink);
+  position: relative;
+}
+
+.chapter-number {
+  display: inline-block;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 10pt;
+  color: var(--orange-deep);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  margin-bottom: 4mm;
+}
+
+.chapter-title {
+  font-size: 32pt;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.chapter-lead {
+  margin-top: 5mm;
+  font-size: 11.5pt;
+  color: var(--gray);
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* ========== Sections ========== */
+h2.sec {
+  font-size: 17pt;
+  font-weight: 700;
+  margin: 12mm 0 4mm;
+  color: var(--ink);
+  padding-left: 4mm;
+  border-left: 4pt solid var(--orange-deep);
+  line-height: 1.3;
+}
+
+h3.subsec {
+  font-size: 12pt;
+  font-weight: 600;
+  margin: 8mm 0 3mm;
+  color: var(--gray-strong);
+}
+
+h4 {
+  font-size: 10.5pt;
+  font-weight: 600;
+  margin: 5mm 0 2mm;
+  color: var(--orange-deep);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+p { margin: 0 0 3mm 0; }
+
+/* ========== Lists ========== */
+ul, ol { padding-left: 6mm; margin: 0 0 4mm 0; }
+ul li, ol li { margin-bottom: 1.5mm; }
+ul li::marker { color: var(--orange-deep); }
+
+/* ========== Tables ========== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 4mm 0 6mm;
+  font-size: 9.5pt;
+  page-break-inside: avoid;
+}
+
+thead {
+  background: var(--ink);
+  color: #fff;
+}
+
+thead th {
+  padding: 3mm 3mm;
+  text-align: left;
+  font-weight: 600;
+  font-size: 9pt;
+  letter-spacing: 0.04em;
+}
+
+tbody td {
+  padding: 2.5mm 3mm;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+tbody tr:nth-child(even) { background: var(--bg-soft); }
+tbody tr:last-child td { border-bottom: none; }
+
+td code, th code {
+  background: rgba(232,93,4,0.08);
+  color: var(--orange-deep);
+  padding: 0 4pt;
+  border-radius: 3pt;
+  font-size: 9pt;
+}
+
+/* ========== Code Blocks ========== */
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 4mm 5mm;
+  border-radius: 4pt;
+  font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 8.5pt;
+  line-height: 1.5;
+  margin: 4mm 0;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  word-break: break-all;
+  page-break-inside: avoid;
+}
+
+pre.flow {
+  background: var(--bg-soft);
+  color: var(--ink);
+  border-left: 3pt solid var(--orange-deep);
+  font-size: 8pt;
+}
+
+code {
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 9pt;
+  background: rgba(232,93,4,0.08);
+  color: var(--orange-deep);
+  padding: 0 4pt;
+  border-radius: 3pt;
+}
+
+/* ========== Callouts ========== */
+.callout {
+  margin: 5mm 0;
+  padding: 4mm 5mm;
+  background: var(--orange-bg);
+  border-left: 4pt solid var(--orange-deep);
+  border-radius: 0 4pt 4pt 0;
+  font-size: 10pt;
+  line-height: 1.65;
+  page-break-inside: avoid;
+}
+
+.callout.info {
+  background: #F0F7FF;
+  border-left-color: #2C7BE5;
+}
+
+.callout.warn {
+  background: #FFF8E1;
+  border-left-color: #F5A623;
+}
+
+.callout-title {
+  font-weight: 700;
+  color: var(--orange-deep);
+  margin-bottom: 2mm;
+  font-size: 9.5pt;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.callout.info .callout-title { color: #2C7BE5; }
+.callout.warn .callout-title { color: #C8861F; }
+
+/* ========== Quote ========== */
+blockquote {
+  margin: 4mm 0;
+  padding: 3mm 5mm;
+  border-left: 3pt solid var(--orange-soft);
+  color: var(--gray-strong);
+  font-style: italic;
+  font-size: 10.5pt;
+  background: var(--bg-soft);
+}
+
+/* ========== Pull Quote ========== */
+.pull-quote {
+  margin: 8mm 0;
+  padding: 8mm;
+  text-align: center;
+  font-size: 14pt;
+  font-weight: 600;
+  color: var(--orange-deep);
+  border-top: 2pt solid var(--orange-deep);
+  border-bottom: 2pt solid var(--orange-deep);
+  line-height: 1.5;
+  page-break-inside: avoid;
+}
+
+/* ========== Stats / Cards ========== */
+.stats {
+  display: flex;
+  gap: 4mm;
+  margin: 5mm 0;
+}
+
+.stat-card {
+  flex: 1;
+  padding: 4mm;
+  background: var(--bg-soft);
+  border-top: 3pt solid var(--orange-deep);
+  border-radius: 0 0 4pt 4pt;
+}
+
+.stat-card .num {
+  font-size: 22pt;
+  font-weight: 800;
+  color: var(--orange-deep);
+  line-height: 1;
+  font-family: "SF Mono", Menlo, monospace;
+}
+
+.stat-card .label {
+  margin-top: 2mm;
+  font-size: 8.5pt;
+  color: var(--gray);
+  line-height: 1.4;
+}
+
+/* ========== ASCII Diagram ========== */
+.diagram {
+  background: #FAFAFA;
+  border: 1px solid var(--border);
+  border-radius: 4pt;
+  padding: 4mm 5mm;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 7.5pt;
+  line-height: 1.5;
+  margin: 4mm 0;
+  white-space: pre;
+  overflow: hidden;
+  page-break-inside: avoid;
+  color: var(--gray-strong);
+}
+
+/* ========== Score Stars ========== */
+.score { color: var(--orange-deep); letter-spacing: 1pt; font-size: 10pt; }
+.score-dim { color: var(--gray-light); }
+
+/* ========== Hr ========== */
+hr {
+  border: none;
+  height: 1px;
+  background: var(--border);
+  margin: 8mm 0;
+}
+
+/* ========== Tag pills ========== */
+.tag {
+  display: inline-block;
+  padding: 1pt 7pt;
+  background: var(--orange-bg);
+  color: var(--orange-deep);
+  border-radius: 100pt;
+  font-size: 8pt;
+  margin-right: 4pt;
+  font-weight: 500;
+}
+
+/* ========== Footer block ========== */
+.report-end {
+  margin-top: 12mm;
+  padding: 6mm 0;
+  text-align: center;
+  border-top: 1pt solid var(--border);
+  color: var(--gray-light);
+  font-size: 9pt;
+}
+
+strong { color: var(--ink); font-weight: 700; }
+
+.lead-num {
+  display: inline-block;
+  width: 7mm;
+  height: 7mm;
+  line-height: 7mm;
+  text-align: center;
+  background: var(--orange-deep);
+  color: #fff;
+  border-radius: 50%;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 9pt;
+  font-weight: 700;
+  margin-right: 3pt;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================ -->
+<!-- COVER                                          -->
+<!-- ============================================ -->
+<div class="cover">
+  <div class="cover-inner">
+    <div>
+      <div class="cover-badge">RESEARCH REPORT · Vol. 01</div>
+    </div>
+    <div>
+      <h1 class="cover-title">
+        微信读书 Skill
+        <span class="accent">产品与工程研究报告</span>
+      </h1>
+      <p class="cover-sub">
+        一个以 LLM 为目标客户端的 AI-native API 设计样本，<br>
+        从问题定义、能力建模、到调用链路与防御设计的完整拆解。
+      </p>
+      <div class="cover-tag-row">
+        <span class="cover-tag">#agent-skill</span>
+        <span class="cover-tag">#LLM-native-API</span>
+        <span class="cover-tag">#PM-case-study</span>
+      </div>
+    </div>
+    <div class="cover-meta">
+      <div class="cover-meta-block">
+        <span class="k">Author</span>
+        libaoming2 · with Claude Code
+      </div>
+      <div class="cover-meta-block">
+        <span class="k">Date</span>
+        2026 · 05 · 18
+      </div>
+      <div class="cover-meta-block">
+        <span class="k">Version</span>
+        v1.0
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- TOC                                            -->
+<!-- ============================================ -->
+<section class="toc">
+  <h2>目录</h2>
+  <div class="toc-line"></div>
+  <ol>
+    <li><span class="title">引言</span><span class="sub">为什么这是个值得研究的样本</span></li>
+    <li><span class="title">研究方法</span><span class="sub">两条腿走路 · 产品 + 工程</span></li>
+    <li><span class="title">产品视角拆解</span><span class="sub">问题定义 · 能力分层 · 设计取舍 · 北极星 · 商业逻辑</span></li>
+    <li><span class="title">工程视角拆解</span><span class="sub">物理结构 · 宪法 · 调用链路 · Gateway · 反幻觉设计</span></li>
+    <li><span class="title">六条可复用法则</span><span class="sub">从一个 skill 抽到普世原则</span></li>
+    <li><span class="title">PM 评估框架</span><span class="sub">6 维评分表 · 决策树</span></li>
+    <li><span class="title">结语</span><span class="sub">同类产品做晚 6 个月，可能就追不上了</span></li>
+    <li><span class="title">附录</span><span class="sub">关联材料 · 调用链路图 · 参考资源</span></li>
+  </ol>
+
+  <div class="callout info" style="margin-top:20mm;">
+    <div class="callout-title">阅读建议</div>
+    本报告约 18 页，预计阅读时间 25 分钟。
+    第 3-4 章是核心论证，第 5-6 章是可复用的产品决策框架。
+    赶时间可直接读第 5 章的"六条法则"和第 6 章的评分表。
+  </div>
+</section>
+
+<!-- ============================================ -->
+<!-- 1. INTRODUCTION                                -->
+<!-- ============================================ -->
+<section class="chapter" data-name="第 1 章 · 引言">
+  <div class="chapter-header">
+    <div class="chapter-number">CHAPTER 01</div>
+    <h1 class="chapter-title">引言：为什么这是个值得研究的样本</h1>
+    <p class="chapter-lead">
+      微信读书 Skill 是中文互联网中第一个由头部内容 App 官方推出的、面向 LLM 客户端的 skill。
+      它的设计选择，预示着内容生态在 AI 时代的下一步姿态。
+    </p>
+  </div>
+
+  <h2 class="sec">1.1 一个被低估的拐点信号</h2>
+
+  <p>
+    在 2025-2026 年这个时间窗口里，Anthropic 发布了 Agent Skills 协议，
+    OpenAI 的 GPT Store / Function calling 持续演进，国内的 Coze、扣子、OpenClaw 也都在快速搭建 skill 生态。
+    但**官方授权 + 中文场景 + 个人数据接入** 三者同时满足的 skill，目前依旧屈指可数——
+    微信读书 skill 是其中最完整、最深入的一个。
+  </p>
+
+  <p>
+    它不只是一个新功能。它把一个原本"只能在自己 App 里消费"的内容产品，改造成了
+    "可以在任何 AI 客户端（Claude Code / Cursor / Trae / Antigravity）里被自然语言驱动"
+    的协议。对 PM 来说，这是一次从"产品"到"协议"的视角切换。
+  </p>
+
+  <div class="callout">
+    <div class="callout-title">研究价值</div>
+    <strong>对内容产品 PM：</strong>看清 AI 时代内容分发的新形态。<br>
+    <strong>对 AI 产品 PM：</strong>学到面向 LLM 设计 API 的反直觉法则。<br>
+    <strong>对工程师：</strong>掌握一套可复用的 skill 实现范式。
+  </div>
+
+  <h2 class="sec">1.2 三个"反直觉"的设计</h2>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="num">1</div>
+      <div class="label">单 gateway + body 路由<br>反 RESTful 的设计选择</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">2</div>
+      <div class="label">服务端裁剪回包字段<br>把"API 设计"重构为"prompt 设计"</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">3</div>
+      <div class="label">深度链接闭环<br>AI 用得越多，原 App 越赚</div>
+    </div>
+  </div>
+
+  <p>
+    这三个决策每一个都"违反"了开发者直觉，但当我们意识到客户端不是开发者而是 LLM 时，
+    每一个又都变得无比合理。这就是这份报告想要展开的核心论点。
+  </p>
+</section>
+
+<!-- ============================================ -->
+<!-- 2. METHOD                                      -->
+<!-- ============================================ -->
+<section class="chapter" data-name="第 2 章 · 研究方法">
+  <div class="chapter-header">
+    <div class="chapter-number">CHAPTER 02</div>
+    <h1 class="chapter-title">研究方法：双视角同步拆解</h1>
+    <p class="chapter-lead">
+      用产品视角看"它为什么是这个形状"，用工程视角看"它是怎么实现这个形状的"。
+      两个视角互相印证，避免陷入纯架构图分析或纯需求文档分析的偏颇。
+    </p>
+  </div>
+
+  <h2 class="sec">2.1 一手材料来源</h2>
+
+  <table>
+    <thead><tr><th>类别</th><th>来源</th><th>用法</th></tr></thead>
+    <tbody>
+      <tr><td>Skill 包本体</td><td>cdn.weread.qq.com/skills/weread-skills.zip</td><td>静态分析 SKILL.md 与 8 个子文档</td></tr>
+      <tr><td>实际调用</td><td>Agent Gateway，约 10 次接口调用</td><td>验证字段裁剪、错误码、回包结构</td></tr>
+      <tr><td>个人书架数据</td><td><code>/shelf/sync</code></td><td>验证计数口径、分类语义</td></tr>
+      <tr><td>热门划线</td><td><code>/book/bestbookmarks</code></td><td>验证 IP 边界 + 深度链接拼装</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">2.2 分析框架</h2>
+
+  <p>采用经典的 <strong>「why-what-how」三层结构</strong>：</p>
+
+  <ul>
+    <li><strong>Why（产品层）</strong>：用户需求、商业逻辑、边界设计、风险盘点</li>
+    <li><strong>What（架构层）</strong>：能力清单、数据模型、依赖关系</li>
+    <li><strong>How（工程层）</strong>：调用链路、token 经济学、防御机制</li>
+  </ul>
+
+  <p>三层之间通过<strong>「设计取舍」</strong>这条主线串起，避免分析变成功能列举。</p>
+
+  <h2 class="sec">2.3 不分析的部分</h2>
+
+  <p>本报告**不涉及**以下内容（避免越界）：</p>
+
+  <ul>
+    <li>书籍正文版权内容（仅讨论数据结构和热度统计）</li>
+    <li>具体接口的 HTTP 错误码与重试策略（运维范畴）</li>
+    <li>服务端数据库与缓存实现（黑盒）</li>
+    <li>商业化具体定价（不可观测）</li>
+  </ul>
+</section>
+
+<!-- ============================================ -->
+<!-- 3. PRODUCT                                     -->
+<!-- ============================================ -->
+<section class="chapter" data-name="第 3 章 · 产品视角">
+  <div class="chapter-header">
+    <div class="chapter-number">CHAPTER 03</div>
+    <h1 class="chapter-title">产品视角拆解</h1>
+    <p class="chapter-lead">
+      从用户的真实需求出发，反推这个 skill 为什么会长成现在的样子。
+    </p>
+  </div>
+
+  <h2 class="sec">3.1 问题定义：它在解决什么</h2>
+
+  <p>
+    用户的真实需求<strong>不是</strong>"调微信读书 API"，而是想让 LLM 看懂自己的阅读。
+    底层洞察：阅读数据不缺，缺的是<strong>让数据流出 App、被 AI 消费的管道</strong>。
+  </p>
+
+  <table>
+    <thead><tr><th>用户场景</th><th>原方案痛点</th><th>Skill 的杠杆</th></tr></thead>
+    <tbody>
+      <tr><td>"导出我所有划线"</td><td>App 内导出体验差</td><td>一句话拉出来</td></tr>
+      <tr><td>"我这个月读了什么"</td><td>多个统计页要翻</td><td>自然语言聚合</td></tr>
+      <tr><td>"帮我从书架选一本通勤读"</td><td>没人帮你做选择</td><td>LLM 基于偏好推理</td></tr>
+      <tr><td>"给我读过的 AI 书做主题总结"</td><td>跨书综合是高成本人工</td><td>LLM 天生擅长</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    Kindle Highlights、Readwise 已验证过这是真赛道，但都是英文 / 付费 / 第三方——
+    微信读书是中文 + 官方 + 免费的组合，差异化明显。
+  </p>
+
+  <h2 class="sec">3.2 能力分层：一个清晰的 mental model</h2>
+
+  <p>8 个能力本质是一个二维矩阵：</p>
+
+  <table>
+    <thead><tr><th></th><th>公开数据（不绑账号也能看）</th><th>个人数据（必须 vid 鉴权）</th></tr></thead>
+    <tbody>
+      <tr><td><strong>以书为中心</strong></td><td><code>search</code> 搜书 · <code>discover</code> 推荐</td><td><code>book</code> 含我的进度 · <code>review</code> 看公开书评</td></tr>
+      <tr><td><strong>以人为中心</strong></td><td>—</td><td><code>shelf</code> 书架 · <code>readdata</code> 统计 · <code>notes</code> 我的划线</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    <code>mp</code>（文章收藏）和 <code>albums</code>（有声书）是两个独立 entity——
+    这个数据模型暴露了微信读书 App 真实的产品结构：
+    <strong>书 ≠ 电子书，是"可阅读对象"的统称</strong>。
+  </p>
+
+  <h2 class="sec">3.3 五个被低估的设计取舍</h2>
+
+  <h3 class="subsec"><span class="lead-num">1</span>统一 Gateway + api_name 路由（而非 RESTful）</h3>
+  <table>
+    <thead><tr><th>✅ 好处</th><th>❌ 代价</th></tr></thead>
+    <tbody>
+      <tr><td>鉴权一次写、不维护多 endpoint</td><td>不能用 HTTP 语义（GET 缓存、429 限流）</td></tr>
+      <tr><td>服务端可自由重构后端</td><td>失去 OpenAPI/Swagger 自描述</td></tr>
+      <tr><td>客户端只关心 schema</td><td>探索性差，新人难上手</td></tr>
+    </tbody>
+  </table>
+  <p>弥补：提供 <code>/_list</code> 接口当 self-describing 入口——一个聪明的"对内 OpenAPI"。</p>
+
+  <h3 class="subsec"><span class="lead-num">2</span>字段裁剪：把 API 设计重构为 prompt 设计</h3>
+  <p>
+    "回包经过字段裁剪，只返回核心字段"——这是<strong>为 LLM 优化</strong>而非为开发者优化。
+    LLM context 是稀缺资源，给它 30 个字段不如给它 8 个对的字段。这一步思维转换是 AI-native API 的核心。
+  </p>
+
+  <h3 class="subsec"><span class="lead-num">3</span>强制 skill_version + upgrade_info 回包</h3>
+  <p>
+    服务端可下发"你这个 skill 版本太老，请升级"——<strong>用 API 通道驱动客户端 OTA</strong>。
+    在 LLM skill 生态里，这是分发难题的优雅解法（App Store 模式不可行，但服务端可以反向通知）。
+  </p>
+
+  <h3 class="subsec"><span class="lead-num">4</span>"禁止仅凭字段名猜测含义"</h3>
+  <p>
+    SKILL.md 把这条写成铁律——<strong>反 LLM hallucination 的工程化设计</strong>。典型例子：
+  </p>
+  <ul>
+    <li><code>noteCount</code> ≠ 笔记总数（其实是划线数）</li>
+    <li>书架数量必须 <code>books + albums + (mp ? 1 : 0)</code>，不能只数 books</li>
+  </ul>
+  <p>
+    文档大量使用 <strong>few-shot 错误示例</strong>（"✅正确这样答 / ❌错误这样答 / 错误原因"），
+    本质是把 prompt engineering 写进了 skill 文档。
+  </p>
+
+  <h3 class="subsec"><span class="lead-num">5</span>深度链接闭环（weread://...）</h3>
+
+  <div class="diagram">用户在 AI 端提问
+  → AI 调 API 拿结构化数据
+    → AI 整理成 markdown + 跳转链接
+      → 用户点击跳回 App 继续阅读</div>
+
+  <p>
+    <strong>产品边界的高明设计</strong>：AI 端做"目录与导航"，最终消费回到原 App，绝不抢留存。
+  </p>
+
+  <div class="callout">
+    <div class="callout-title">反例对比</div>
+    错误设计：让 AI 端能"全文朗读"——那就跟微信读书互相替代了。<br>
+    正确做法：skill 越好用，回流 App 时长越多，形成<strong>正反馈</strong>。
+  </div>
+
+  <h2 class="sec">3.4 北极星与指标体系</h2>
+
+  <p>按"放大器而非替代品"的逻辑反推：</p>
+
+  <div class="pull-quote">
+    北极星 = 通过 skill 调用回流到 App 的有效阅读时长
+  </div>
+
+  <table>
+    <thead><tr><th>层级</th><th>指标</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td>北极星</td><td>跳转后 App 内阅读时长</td><td>真实价值</td></tr>
+      <tr><td>输入</td><td>深度链接点击率</td><td>AI 推荐质量</td></tr>
+      <tr><td>输入</td><td>单会话调用深度</td><td>用户对话粘性</td></tr>
+      <tr><td>健康</td><td>字段误解率</td><td>skill 文档质量</td></tr>
+      <tr><td>健康</td><td>upgrade 后行为变化</td><td>版本管理有效性</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    <strong>反指标</strong>：skill 调用上升但 App DAU 下降 → AI 在替代而非放大，方向走偏。
+  </p>
+
+  <h2 class="sec">3.5 商业逻辑：AI 时代的防御性飞轮</h2>
+
+  <div class="diagram">更多 AI 调用
+  → 更细粒度的偏好数据
+    → 更精准推荐
+      → 更高留存
+        → 更厚的内容护城河
+          → 用户更不切换
+            → AI 集成意愿更强 ↻</div>
+
+  <p>可能变现路径：</p>
+  <ul>
+    <li><strong>C 端</strong>：高频调用付费配额</li>
+    <li><strong>B 端</strong>：企业读书 / 知识管理 API（接入飞书、钉钉的阅读小组）</li>
+    <li><strong>不变现也值</strong>：AI 时代的"用户黏性押注"</li>
+  </ul>
+
+  <h2 class="sec">3.6 风险盘点</h2>
+
+  <table>
+    <thead><tr><th>风险</th><th>严重度</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>Key 即账号</td><td style="color:#D32F2F;font-weight:600;">🔴 高</td><td>无作用域分级，泄露即暴露全部隐私</td></tr>
+      <tr><td>内容版权</td><td style="color:#F5A623;font-weight:600;">🟡 中</td><td>大量提取划线可能拼出大段原文，触发 IP 红线</td></tr>
+      <tr><td>滥用爬取</td><td style="color:#F5A623;font-weight:600;">🟡 中</td><td>gateway 模式难按 endpoint 限流</td></tr>
+      <tr><td>AI 替代焦虑</td><td style="color:#4CAF50;font-weight:600;">🟢 低</td><td>深度链接闭环已规避</td></tr>
+      <tr><td>字段语义漂移</td><td style="color:#4CAF50;font-weight:600;">🟢 低</td><td>upgrade_info 兜底</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">3.7 整体评分</h2>
+
+  <table>
+    <thead><tr><th>维度</th><th>评分</th><th>一句话</th></tr></thead>
+    <tbody>
+      <tr><td>问题定义</td><td class="score">★★★★★</td><td>精准抓住"AI 看懂阅读"这个新需求</td></tr>
+      <tr><td>数据建模</td><td class="score">★★★★★</td><td>books/albums/mp 三元模型映射真实业务</td></tr>
+      <tr><td>AI-native 程度</td><td class="score">★★★★★</td><td>字段裁剪、反 hallucination 规范、few-shot 文档</td></tr>
+      <tr><td>边界控制</td><td class="score">★★★★★</td><td>深度链接闭环 = 放大器思维</td></tr>
+      <tr><td>安全设计</td><td class="score">★★★<span class="score-dim">★★</span></td><td>scope 太粗，key 即账号</td></tr>
+      <tr><td>商业想象</td><td class="score">★★★<span class="score-dim">★★</span></td><td>防御性强，攻击性变现不清晰</td></tr>
+      <tr><td>可扩展性</td><td class="score">★★★★<span class="score-dim">★</span></td><td>gateway + skill_version 给未来留足空间</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================================ -->
+<!-- 4. ENGINEERING                                 -->
+<!-- ============================================ -->
+<section class="chapter" data-name="第 4 章 · 工程视角">
+  <div class="chapter-header">
+    <div class="chapter-number">CHAPTER 04</div>
+    <h1 class="chapter-title">工程视角拆解</h1>
+    <p class="chapter-lead">
+      从一段文件目录开始，一路追到服务端 gateway 内部，看 token 怎么被节省、错误怎么被防御。
+    </p>
+  </div>
+
+  <h2 class="sec">4.1 Skill 的物理结构</h2>
+
+  <div class="diagram">~/.claude/skills/weread/
+├── SKILL.md         ← 入口（永久驻留在 context，4-8K tokens）
+├── search.md        ← /store/search
+├── book.md          ← /book/info /chapterinfo /getprogress
+├── shelf.md         ← /shelf/sync
+├── readdata.md      ← 阅读统计相关接口
+├── notes.md         ← /user/notebooks /book/bookmarklist 等 7 个接口
+├── review.md        ← /book/readreviews
+├── discover.md      ← 推荐
+└── profile.md       ← 用户档案</div>
+
+  <div class="callout">
+    <div class="callout-title">核心模式 · Progressive Disclosure</div>
+    <strong>SKILL.md 是地图</strong>——只放全局规范 + 能力索引表，永驻 context。<br>
+    <strong>每个子文档是详图</strong>——LLM 按意图按需加载。<br>
+    任何时刻 context 里最多只有 <code>SKILL.md + 1~2 个子文档</code>，避免一次性吃下全部 schema 把 token 烧光。
+  </div>
+
+  <h2 class="sec">4.2 SKILL.md 的 frontmatter：路由 metadata</h2>
+
+  <pre>---
+name: 微信读书
+description: 微信读书助手 — 搜索书籍、管理书架、查看笔记划线、
+             浏览书评、阅读统计、发现推荐好书
+version: 1.0.3
+---</pre>
+
+  <table>
+    <thead><tr><th>字段</th><th>作用</th><th>设计巧思</th></tr></thead>
+    <tbody>
+      <tr><td><code>name</code></td><td>skill 命名空间</td><td>也是 <code>/weread</code> 命令</td></tr>
+      <tr><td><code>description</code></td><td>触发判定</td><td>把所有口语化触发词塞进一句话</td></tr>
+      <tr><td><code>version</code></td><td>双重身份</td><td>本地标识 + 每次请求 body 上报，服务端可下发 upgrade_info</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">4.3 SKILL.md 的"宪法"层规范</h2>
+
+  <p>主文件本身不调任何接口，只立全局规则：</p>
+
+  <table>
+    <thead><tr><th>#</th><th>规则</th><th>性质</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>每次请求 body 必带 skill_version，遇 upgrade_info 必须停下升级</td><td>版本契约</td></tr>
+      <tr><td>2</td><td>业务参数必须<strong>平铺</strong>在 body 顶层，禁止包在 params 里</td><td>防 LLM 经验主义</td></tr>
+      <tr><td>3</td><td>调任何接口前必须<strong>先读对应子文档</strong></td><td>防 hallucination</td></tr>
+      <tr><td>4</td><td>字段解释<strong>以子文档为准</strong>，禁止字面翻译字段名</td><td>反"字段名陷阱"</td></tr>
+      <tr><td>5</td><td>bookId 解析必须先 <code>/store/search</code></td><td>路径约束</td></tr>
+      <tr><td>6</td><td>书架计数：<code>books + albums + (mp ? 1 : 0)</code></td><td>反"漏算专辑"</td></tr>
+      <tr><td>7-9</td><td>展示规范（编号、深度链接、上下文衔接）</td><td>UX 约束</td></tr>
+      <tr><td>10</td><td>时间戳必须转 YYYY-MM-DD，时长转"X小时Y分钟"</td><td>展示口径</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <div class="callout-title">关键洞察 · Prompt-as-Contract</div>
+    这些都是<strong>用自然语言写在 markdown 里的 invariant</strong>，没有代码层 enforce——
+    但对 LLM 等同硬约束，因为它会读、会服从。这是 LLM 时代独有的设计模式：
+    <strong>把规范写成 prompt，让模型自觉遵守</strong>。
+  </div>
+
+  <h2 class="sec">4.4 完整调用链路（端到端）</h2>
+
+  <p>以"看看我的书架"为例，从用户提问到结果展示一共 8 段：</p>
+
+  <div class="diagram">┌────────────────────────────────────────────┐
+│ ① 用户："看看我的书架"                          │
+└─────────────────┬──────────────────────────┘
+                  ▼
+┌────────────────────────────────────────────┐
+│ ② Claude 主循环                              │
+│   扫描所有 skill 的 description              │
+│   语义匹配「书架」⇒ 命中 weread              │
+└─────────────────┬──────────────────────────┘
+                  ▼
+┌────────────────────────────────────────────┐
+│ ③ Skill() 工具调用                           │
+│   把 SKILL.md 完整注入 context (~4K tokens)  │
+└─────────────────┬──────────────────────────┘
+                  ▼
+┌────────────────────────────────────────────┐
+│ ④ 按需加载 shelf.md                          │
+│   读 schema、计数口径、few-shot             │
+└─────────────────┬──────────────────────────┘
+                  ▼
+┌────────────────────────────────────────────┐
+│ ⑤ 构造 HTTP 请求                             │
+│   POST /api/agent/gateway                  │
+│   {"api_name":"/shelf/sync",                │
+│    "skill_version":"1.0.3"}                 │
+└─────────────────┬──────────────────────────┘
+                  ▼
+┌────────────────────────────────────────────┐
+│ ⑥ Gateway 处理（5 步流水线）                  │
+│   路由 → 鉴权 → 版本检查 → 业务 → 字段裁剪    │
+└─────────────────┬──────────────────────────┘
+                  ▼
+┌────────────────────────────────────────────┐
+│ ⑦ 客户端解析与计算                            │
+│   按 shelf.md 口径：23 + 0 + 1 = 24          │
+│   时间戳 → YYYY-MM-DD                        │
+│   拼深度链接 weread://reading?bId=...        │
+└─────────────────┬──────────────────────────┘
+                  ▼
+┌────────────────────────────────────────────┐
+│ ⑧ 展示 markdown 表格 + 跳转链接               │
+└────────────────────────────────────────────┘</div>
+
+  <h2 class="sec">4.5 Gateway 设计：一个"逆向 OpenAPI"</h2>
+
+  <pre>POST /api/agent/gateway          ← 全站唯一 endpoint
+─────────────────────────────────
+Header:  Authorization: Bearer &lt;wrk-xxx&gt;
+Body:    {
+           "api_name": "/xxx/xxx",   ← 通过它路由
+           "skill_version": "x.x.x", ← 版本契约
+           ...biz params 平铺
+         }</pre>
+
+  <table>
+    <thead><tr><th>维度</th><th>RESTful</th><th>weread gateway</th></tr></thead>
+    <tbody>
+      <tr><td>路由</td><td>URL path</td><td>body 里的 <code>api_name</code></td></tr>
+      <tr><td>鉴权</td><td>每端点单写</td><td>统一 1 处</td></tr>
+      <tr><td>限流</td><td>按 path</td><td>按 api_name</td></tr>
+      <tr><td>自描述</td><td>OpenAPI/Swagger</td><td><code>{api_name:"/_list"}</code> 反查</td></tr>
+      <tr><td>客户端缓存</td><td>HTTP GET 友好</td><td>全 POST，需自管</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    Gateway 是<strong>面向 AI 客户端</strong>而非浏览器 / App 客户端优化的——
+    AI 不需要 HTTP 语义、不会做 GET 缓存、但需要 schema 自描述来动态发现能力。
+  </p>
+
+  <h2 class="sec">4.6 反 Hallucination 的三大工程化设计</h2>
+
+  <p>LLM 调 API 最容易翻车的三件事，都做了对应防御：</p>
+
+  <table>
+    <thead><tr><th>典型翻车</th><th>具体表现</th><th>工程化防御</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>字段名字面理解错</td>
+        <td>用 <code>noteCount</code> 当总笔记数</td>
+        <td>每个子文档都有字段含义表 + SKILL.md 第 4 条强制"以说明为准"</td>
+      </tr>
+      <tr>
+        <td>业务参数包错位置</td>
+        <td>包进 <code>params</code> 对象</td>
+        <td>SKILL.md 第 2 条 + <strong>few-shot 错误示例</strong></td>
+      </tr>
+      <tr>
+        <td>计数逻辑算错</td>
+        <td>漏算 albums / mp</td>
+        <td>shelf.md 用 <strong>3 个 few-shot 例题</strong>手把手教正确公式</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">本质</div>
+    把 <strong>prompt engineering 的最佳实践</strong>编入 skill 文档——
+    用例题驱动 LLM 服从约束。这是文档形态从"开发者参考"到"模型 prompt"的根本转变。
+  </div>
+
+  <h2 class="sec">4.7 Token 经济学：每一跳的成本</h2>
+
+  <table>
+    <thead><tr><th>阶段</th><th>context 占用</th><th>优化手段</th></tr></thead>
+    <tbody>
+      <tr><td>SKILL.md 注入</td><td>~4K tokens</td><td>只放索引，不放 schema</td></tr>
+      <tr><td>子文档加载</td><td>~2-4K</td><td>按需 lazy load</td></tr>
+      <tr><td>请求构造</td><td>&lt; 200B</td><td>平铺参数，无冗余</td></tr>
+      <tr><td>服务端回包</td><td>1-30K（取决于接口）</td><td><strong>字段裁剪后再返</strong>（最大优化）</td></tr>
+      <tr><td>最终展示</td><td>1-3K</td><td>markdown 表格 + 深度链接</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pull-quote">
+    服务端字段裁剪是最强 lever<br>
+    <span style="font-size:10pt;font-weight:400;color:var(--gray);">若返回完整 JSON，光一个 /shelf/sync 可能 100K+，直接撑爆 context</span>
+  </div>
+</section>
+
+<!-- ============================================ -->
+<!-- 5. RULES                                       -->
+<!-- ============================================ -->
+<section class="chapter" data-name="第 5 章 · 可复用法则">
+  <div class="chapter-header">
+    <div class="chapter-number">CHAPTER 05</div>
+    <h1 class="chapter-title">六条可复用法则</h1>
+    <p class="chapter-lead">
+      从一个 skill 抽取出适用于所有 LLM-native API 设计的普世原则。
+    </p>
+  </div>
+
+  <h2 class="sec">5.1 范式转移总表</h2>
+
+  <p>当 API 的"客户端"从开发者变成 LLM，几乎所有设计原则都要重写：</p>
+
+  <table>
+    <thead><tr><th>维度</th><th>传统 API（给开发者）</th><th>LLM-native API（给模型）</th></tr></thead>
+    <tbody>
+      <tr><td>路由</td><td>RESTful URL path</td><td>单一 gateway + body 里 <code>api_name</code></td></tr>
+      <tr><td>自描述</td><td>OpenAPI / Swagger</td><td>反查接口 + 自然语言规范</td></tr>
+      <tr><td>字段</td><td>一次返尽，开发者自取</td><td><strong>服务端裁剪</strong>，省 context</td></tr>
+      <tr><td>文档</td><td>给开发者读</td><td><strong>嵌入 schema，让 LLM 读</strong></td></tr>
+      <tr><td>错误防御</td><td>类型检查 + 单元测试</td><td><strong>few-shot 错误示例 + 强制规则</strong></td></tr>
+      <tr><td>版本</td><td>客户端自主升级</td><td>服务端反向 OTA（<code>upgrade_info</code>）</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">5.2 六条法则详解</h2>
+
+  <h3 class="subsec"><span class="lead-num">1</span>Progressive Disclosure（渐进式披露）</h3>
+  <p>
+    入口文件只放索引 + 全局规范，详细 schema 拆到子文档按需加载。
+    避免把所有能力一次塞进 LLM 的 context 窗口。
+  </p>
+
+  <h3 class="subsec"><span class="lead-num">2</span>Prompt-as-Contract（提示即契约）</h3>
+  <p>
+    用自然语言把口径 / 约束写成"宪法"，配大量 few-shot 错误示例。
+    没有代码 enforce，但对 LLM 等同硬约束。
+  </p>
+
+  <h3 class="subsec"><span class="lead-num">3</span>Gateway + api_name（单一入口路由）</h3>
+  <p>
+    放弃 RESTful，单 endpoint + body 路由。对 LLM 客户端比 REST 更友好——
+    它不会做 HTTP 缓存，也不需要 URL 语义。
+  </p>
+
+  <h3 class="subsec"><span class="lead-num">4</span>字段裁剪（Token Diet）</h3>
+  <p>
+    服务端预压缩回包，省 LLM context。按"LLM 需要什么"而非"开发者需要什么"裁。
+    这是最大的 token lever。
+  </p>
+
+  <h3 class="subsec"><span class="lead-num">5</span>深度链接闭环（Loop Back to App）</h3>
+  <p>
+    AI 端做导航，最终消费回原产品。避免与原 App 抢留存。
+    skill 越好用 → 回流越多 → 形成正反馈。
+  </p>
+
+  <h3 class="subsec"><span class="lead-num">6</span>version + upgrade_info OTA（反向版本控制）</h3>
+  <p>
+    客户端每次请求上报版本，服务端反向下发升级指令。
+    解决 LLM 时代 skill 分发的"无 App Store"难题。
+  </p>
+</section>
+
+<!-- ============================================ -->
+<!-- 6. PM EVAL FRAMEWORK                           -->
+<!-- ============================================ -->
+<section class="chapter" data-name="第 6 章 · PM 评估框架">
+  <div class="chapter-header">
+    <div class="chapter-number">CHAPTER 06</div>
+    <h1 class="chapter-title">PM 评估框架</h1>
+    <p class="chapter-lead">
+      把这份研究转化为可日常使用的工具——6 维评分表 + 决策清单。
+    </p>
+  </div>
+
+  <h2 class="sec">6.1 六维评分表</h2>
+
+  <p>评估任意一个 Agent Skill 设计质量的标准化框架（每维 5 分）：</p>
+
+  <table>
+    <thead><tr><th>维度</th><th>关键问题</th><th>好的迹象</th><th>差的迹象</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>触发准确性</td>
+        <td>description 能否精准命中用户口语？</td>
+        <td>关键词广但不抢其他 skill</td>
+        <td>描述模糊 / 触发词过窄</td>
+      </tr>
+      <tr>
+        <td>Token 经济</td>
+        <td>单次调用吃多少 context？</td>
+        <td>字段裁剪 + 按需加载</td>
+        <td>返回大段无用 metadata</td>
+      </tr>
+      <tr>
+        <td>反幻觉强度</td>
+        <td>文档里有 few-shot 反例吗？</td>
+        <td>关键字段 / 计数都有错例</td>
+        <td>只有 schema，没有边界说明</td>
+      </tr>
+      <tr>
+        <td>闭环设计</td>
+        <td>Skill 越好用，原产品越受益？</td>
+        <td>有深度链接 / 回流路径</td>
+        <td>AI 端能完整替代原产品</td>
+      </tr>
+      <tr>
+        <td>安全边界</td>
+        <td>Key 即账号吗？scope 多细？</td>
+        <td>读写分级 / 时效控制</td>
+        <td>一把 key 拿全部权限</td>
+      </tr>
+      <tr>
+        <td>版本契约</td>
+        <td>服务端能反向通知升级吗？</td>
+        <td>有 upgrade_info 机制</td>
+        <td>无版本管理，靠用户手动重装</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">6.2 Tool vs Skill 决策树</h2>
+
+  <p>什么时候该新增一个 tool？什么时候该封装一个 skill？</p>
+
+  <div class="diagram">能力是否依赖某个特定产品/数据源？
+  │
+  ├─ 否 → 是否能在多个场景复用？
+  │        ├─ 是 → 做 Tool（如 search_web、run_code）
+  │        └─ 否 → 不必做，直接 prompt 就行
+  │
+  └─ 是 → 是否只有 1-2 个接口？
+           ├─ 是 → 做 Tool（带产品标识符）
+           └─ 否（多接口 + 业务口径）→ 做 Skill</div>
+
+  <h2 class="sec">6.3 一个新 Skill 的设计 checklist</h2>
+
+  <ul>
+    <li>☐ description 涵盖目标用户至少 5 种口语表达</li>
+    <li>☐ 入口文件 ≤ 8K tokens，子文档按能力拆分</li>
+    <li>☐ 每个反直觉字段（字段名易误读）都有显式说明 + few-shot</li>
+    <li>☐ 关键计数 / 公式有错误对照例题</li>
+    <li>☐ 至少一个深度链接回原产品的字段</li>
+    <li>☐ 服务端字段裁剪，回包平均 &lt; 10K tokens</li>
+    <li>☐ 每次请求 body 含 version 字段</li>
+    <li>☐ 服务端能下发 upgrade_info</li>
+    <li>☐ Key 至少有 read-only / read-write 两个 scope</li>
+    <li>☐ <code>/_list</code> 或等价的自描述接口</li>
+  </ul>
+
+  <div class="callout">
+    <div class="callout-title">使用建议</div>
+    在设计任何新 skill 前，先把这个 checklist 打印出来对一遍。
+    清单上每个 ☐ 都是一次"被微信读书 skill 提醒过的设计教训"。
+  </div>
+</section>
+
+<!-- ============================================ -->
+<!-- 7. CONCLUSION                                  -->
+<!-- ============================================ -->
+<section class="chapter" data-name="第 7 章 · 结语">
+  <div class="chapter-header">
+    <div class="chapter-number">CHAPTER 07</div>
+    <h1 class="chapter-title">结语</h1>
+    <p class="chapter-lead">
+      Skill 不是新功能，是一种新的产品形态。
+    </p>
+  </div>
+
+  <h2 class="sec">7.1 一句话总结</h2>
+
+  <div class="pull-quote">
+    微信读书 skill 不是一个 SDK，是一个为 LLM 优化的 protocol——<br>
+    所有规范都用自然语言写，所有契约都靠 LLM 自觉遵守，<br>
+    所有 token 都被精心预算。
+  </div>
+
+  <h2 class="sec">7.2 给同行的三句话</h2>
+
+  <p><strong>给内容产品 PM：</strong>不接 AI，三年内会被对手降维打击；接 AI 的方式是"做协议"而不是"做插件"。</p>
+
+  <p><strong>给 AI 产品 PM：</strong>Agent 自己的能力（model）只是一半，外部 skill 生态是另一半，且后者更被低估。</p>
+
+  <p><strong>给 skill 开发者：</strong>你的客户端不是开发者，是 LLM。所有"为开发者好"的设计都要重新审视。</p>
+
+  <h2 class="sec">7.3 一个判断</h2>
+
+  <div class="callout">
+    <div class="callout-title">时间窗口</div>
+    AI-native API 的设计范式正在快速收敛。预计 <strong>6-12 个月内</strong>，
+    会有 2-3 个"de facto 标准 skill"出现，确立范式（就像 GraphQL 之于查询 API）。
+    现在不入场的内容产品，未来要补这一课的成本会显著增加。
+  </div>
+</section>
+
+<!-- ============================================ -->
+<!-- APPENDIX                                       -->
+<!-- ============================================ -->
+<section class="chapter" data-name="附录">
+  <div class="chapter-header">
+    <div class="chapter-number">APPENDIX</div>
+    <h1 class="chapter-title">附录</h1>
+    <p class="chapter-lead">
+      关联资源、参考材料与延伸阅读。
+    </p>
+  </div>
+
+  <h2 class="sec">A. Skill 文件依赖关系</h2>
+
+  <div class="diagram">                  ┌──────────────┐
+                  │  SKILL.md    │
+                  │ (entry/宪法) │
+                  └──────┬───────┘
+                         │ 能力索引表
+        ┌────────────────┼────────────────┐
+        │                │                │
+┌───────▼──────┐  ┌──────▼──────┐  ┌─────▼──────┐
+│ search.md    │  │ shelf.md    │  │ notes.md   │
+│ /store/search│  │ /shelf/sync │  │ 7 个接口   │
+└───────┬──────┘  └──────┬──────┘  └─────┬──────┘
+        │                │                │
+        ▼ 返回 bookId    ▼ 返回 bookId    │
+        └────────────────┼────────────────┘
+                         │
+                  ┌──────▼──────┐
+                  │  book.md    │ ← 几乎所有路径都回流到它
+                  │ 书籍详情/进度│   (bookId 是核心 entity)
+                  └─────────────┘</div>
+
+  <p>
+    <strong>核心约束</strong>："用户给书名 → 必须先 search 拿 bookId → 再做后续操作"
+    ——这条链式依赖写死在 SKILL.md 第 5 条。
+  </p>
+
+  <h2 class="sec">B. 关联材料</h2>
+
+  <table>
+    <thead><tr><th>类型</th><th>名称</th><th>位置</th></tr></thead>
+    <tbody>
+      <tr><td>Obsidian 笔记</td><td>微信读书 Skill - 体验设计案例</td><td>notes/</td></tr>
+      <tr><td>Obsidian Canvas</td><td>微信读书 Skill 调用链路</td><td>notes/</td></tr>
+      <tr><td>学习路径</td><td>模型策略PM-Agent方向学习路径 · L2.5</td><td>notes/</td></tr>
+      <tr><td>Skill 包</td><td>weread-skills.zip</td><td>cdn.weread.qq.com/skills/</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">C. 延伸阅读</h2>
+
+  <ul>
+    <li>Anthropic · Building Effective Agents（Agent 设计范式综述）</li>
+    <li>Anthropic · The Complete Guide to Building Skills for Claude（skill 协议规范）</li>
+    <li>OpenAI · Function Calling Best Practices（tool schema 设计）</li>
+    <li>Readwise · 阅读数据聚合工具的产品演化（对标参考）</li>
+  </ul>
+
+  <h2 class="sec">D. 报告版本</h2>
+
+  <table>
+    <thead><tr><th>版本</th><th>日期</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>v1.0</td><td>2026-05-18</td><td>首版发布，包含产品 + 工程双视角拆解</td></tr>
+    </tbody>
+  </table>
+
+  <div class="report-end">
+    — 报告完 —<br>
+    libaoming2@gmail.com · 2026
+  </div>
+</section>
+
+</body>
+</html>

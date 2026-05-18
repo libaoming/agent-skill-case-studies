@@ -1,0 +1,273 @@
+{
+  "nodes": [
+    {
+      "id": "9a8b7c6d5e4f3a2b",
+      "type": "group",
+      "x": -60,
+      "y": -80,
+      "width": 1380,
+      "height": 1750,
+      "label": "微信读书 Skill · 端到端调用链路",
+      "color": "6"
+    },
+    {
+      "id": "abcdef1234567890",
+      "type": "group",
+      "x": 480,
+      "y": 1000,
+      "width": 800,
+      "height": 300,
+      "label": "⑥ Gateway 内部流水线",
+      "color": "2"
+    },
+    {
+      "id": "1111111111111111",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 100,
+      "text": "## ① 用户提问\n\n> 看看我的书架",
+      "color": "5"
+    },
+    {
+      "id": "2222222222222222",
+      "type": "text",
+      "x": 0,
+      "y": 180,
+      "width": 400,
+      "height": 140,
+      "text": "## ② Skill 路由\n\nClaude 主循环遍历所有 skill 的 `description`\n\n语义匹配「书架」→ 命中 **weread**",
+      "color": "4"
+    },
+    {
+      "id": "3333333333333333",
+      "type": "text",
+      "x": 0,
+      "y": 380,
+      "width": 400,
+      "height": 140,
+      "text": "## ③ 注入 SKILL.md\n\n`Skill(skill='weread', args='看看我的书架')`\n\n→ 完整加载 SKILL.md 进 context（≈ 4K tokens）",
+      "color": "4"
+    },
+    {
+      "id": "4444444444444444",
+      "type": "text",
+      "x": 0,
+      "y": 580,
+      "width": 400,
+      "height": 140,
+      "text": "## ④ 按需加载 shelf.md\n\n读能力索引表 → 「书架管理」→ `shelf.md`\n\n获得 schema、计数口径、few-shot 例题",
+      "color": "4"
+    },
+    {
+      "id": "5555555555555555",
+      "type": "text",
+      "x": 0,
+      "y": 780,
+      "width": 400,
+      "height": 240,
+      "text": "## ⑤ 构造 HTTP 请求\n\n```\nPOST /api/agent/gateway\nAuth: Bearer $WEREAD_API_KEY\n{\n  \"api_name\": \"/shelf/sync\",\n  \"skill_version\": \"1.0.3\"\n}\n```",
+      "color": "4"
+    },
+    {
+      "id": "6666666666666666",
+      "type": "text",
+      "x": 0,
+      "y": 1080,
+      "width": 400,
+      "height": 120,
+      "text": "## ⑥ Gateway 处理\n\n5 步流水线 →",
+      "color": "2"
+    },
+    {
+      "id": "7777777777777777",
+      "type": "text",
+      "x": 0,
+      "y": 1350,
+      "width": 400,
+      "height": 160,
+      "text": "## ⑦ 客户端解析与计算\n\n- 按 shelf.md 口径：`23 + 0 + 1 = 24`\n- 时间戳 → `YYYY-MM-DD`\n- 拼深度链接 `weread://reading?bId=...`",
+      "color": "4"
+    },
+    {
+      "id": "8888888888888888",
+      "type": "text",
+      "x": 0,
+      "y": 1560,
+      "width": 400,
+      "height": 100,
+      "text": "## ⑧ 展示给用户\n\nMarkdown 表格 + 可点击跳回 App 的深度链接",
+      "color": "5"
+    },
+    {
+      "id": "a1a1a1a1a1a1a1a1",
+      "type": "text",
+      "x": 500,
+      "y": 1040,
+      "width": 240,
+      "height": 120,
+      "text": "**6.1 路由分发**\n\n按 `api_name`\n→ ShelfService"
+    },
+    {
+      "id": "a2a2a2a2a2a2a2a2",
+      "type": "text",
+      "x": 760,
+      "y": 1040,
+      "width": 240,
+      "height": 120,
+      "text": "**6.2 鉴权**\n\n从 key 提取 `vid`\n→ 用户身份"
+    },
+    {
+      "id": "a3a3a3a3a3a3a3a3",
+      "type": "text",
+      "x": 1020,
+      "y": 1040,
+      "width": 240,
+      "height": 120,
+      "text": "**6.3 版本检查**\n\n旧版 → 注入 `upgrade_info`"
+    },
+    {
+      "id": "a4a4a4a4a4a4a4a4",
+      "type": "text",
+      "x": 500,
+      "y": 1180,
+      "width": 240,
+      "height": 110,
+      "text": "**6.4 业务调用**\n\n调真实内部接口拿完整数据"
+    },
+    {
+      "id": "a5a5a5a5a5a5a5a5",
+      "type": "text",
+      "x": 760,
+      "y": 1180,
+      "width": 240,
+      "height": 110,
+      "text": "**6.5 字段裁剪**\n\n只留 `books/albums/mp/archive`"
+    },
+    {
+      "id": "a6a6a6a6a6a6a6a6",
+      "type": "text",
+      "x": 1020,
+      "y": 1180,
+      "width": 240,
+      "height": 110,
+      "text": "**6.6 返回精简 JSON**\n\nHTTP 200"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e001e001e001e001",
+      "fromNode": "1111111111111111",
+      "fromSide": "bottom",
+      "toNode": "2222222222222222",
+      "toSide": "top",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e002e002e002e002",
+      "fromNode": "2222222222222222",
+      "fromSide": "bottom",
+      "toNode": "3333333333333333",
+      "toSide": "top",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e003e003e003e003",
+      "fromNode": "3333333333333333",
+      "fromSide": "bottom",
+      "toNode": "4444444444444444",
+      "toSide": "top",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e004e004e004e004",
+      "fromNode": "4444444444444444",
+      "fromSide": "bottom",
+      "toNode": "5555555555555555",
+      "toSide": "top",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e005e005e005e005",
+      "fromNode": "5555555555555555",
+      "fromSide": "bottom",
+      "toNode": "6666666666666666",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "curl"
+    },
+    {
+      "id": "e006e006e006e006",
+      "fromNode": "6666666666666666",
+      "fromSide": "right",
+      "toNode": "a1a1a1a1a1a1a1a1",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "e007e007e007e007",
+      "fromNode": "a1a1a1a1a1a1a1a1",
+      "fromSide": "right",
+      "toNode": "a2a2a2a2a2a2a2a2",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "e008e008e008e008",
+      "fromNode": "a2a2a2a2a2a2a2a2",
+      "fromSide": "right",
+      "toNode": "a3a3a3a3a3a3a3a3",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "e009e009e009e009",
+      "fromNode": "a3a3a3a3a3a3a3a3",
+      "fromSide": "bottom",
+      "toNode": "a4a4a4a4a4a4a4a4",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "e010e010e010e010",
+      "fromNode": "a4a4a4a4a4a4a4a4",
+      "fromSide": "right",
+      "toNode": "a5a5a5a5a5a5a5a5",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "e011e011e011e011",
+      "fromNode": "a5a5a5a5a5a5a5a5",
+      "fromSide": "right",
+      "toNode": "a6a6a6a6a6a6a6a6",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "e012e012e012e012",
+      "fromNode": "a6a6a6a6a6a6a6a6",
+      "fromSide": "bottom",
+      "toNode": "7777777777777777",
+      "toSide": "right",
+      "toEnd": "arrow",
+      "label": "字段裁剪后回包",
+      "color": "2"
+    },
+    {
+      "id": "e013e013e013e013",
+      "fromNode": "7777777777777777",
+      "fromSide": "bottom",
+      "toNode": "8888888888888888",
+      "toSide": "top",
+      "toEnd": "arrow"
+    }
+  ]
+}
