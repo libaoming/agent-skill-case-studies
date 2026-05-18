@@ -1,22 +1,21 @@
-# Agent Skill Case Studies
+# Agent Skill & AI-Native Case Studies
 
-> 一个面向产品经理与工程师的 **Agent Skill 设计案例库**——从已发布的 skill 反推产品决策与工程范式，沉淀可复用的 AI-native API 设计法则。
+> 一个面向产品经理与工程师的 **AI-native 案例库**——拆解已发布的 skill / 产品 / 组织机制，沉淀可复用的 AI 时代设计法则。
 
 ## 为什么有这个仓库
 
-`Agent Skill` 是 LLM 时代的新产物——把一组 API 调用、业务规范、展示约定打包成 **LLM 可直接消费的能力包**。它和传统 API 的设计原则差别很大，但市面上系统化的拆解材料还很少。
+AI-native 时代有两类同样稀缺的样本：
+1. **产品形态层面**：把传统能力改造成 LLM 可直接消费的 skill / API（如微信读书 Skill）
+2. **产品组织层面**：在 LLM 把代码成本压低之后，PM / 工程团队如何重新分工与运作（如 Anthropic）
 
-这个仓库做三件事：
-
-1. **拆解**：选有代表性的官方 skill，做产品 + 工程双视角的深度分析
-2. **抽象**：从单个案例提炼出可迁移的设计法则与决策框架
-3. **沉淀**：提供 PM 评估清单 / Tool vs Skill 决策树 / 6 维评分表等可立即使用的工具
+这个仓库同时做：**拆解 + 抽象 + 沉淀**——选有代表性的样本，做深度分析，提炼可迁移的法则与决策工具。
 
 ## 当前案例
 
 | # | 案例 | 类型 | 主要看点 |
 |---|------|------|---------|
-| 01 | [微信读书 Skill](./weread/) | 内容 App 的 AI 协议化改造 | LLM-native API 设计 / 反 hallucination 工程化 / 深度链接闭环 |
+| 01 | [微信读书 Skill](./weread/) | 产品形态 · 内容 App 的 AI 协议化改造 | LLM-native API 设计 / 反 hallucination 工程化 / 深度链接闭环 |
+| 02 | [Anthropic 产品团队精读](./anthropic-pm-team/) | 产品组织 · Cat Wu 播客访谈拆解 | 指标驱动替代 PRD / 5 个 PM team 分工 / 有产品品味的工程师 |
 
 ## 推荐阅读顺序
 
@@ -50,10 +49,16 @@ weasyprint weread/report/source.html out.pdf
 
 按以下方向扩充更多案例：
 
+**产品形态线**
 - [ ] Notion API 作为 LLM-native skill 的设计
 - [ ] Linear MCP server 拆解
 - [ ] Vercel / Slack 等典型 SaaS 的 skill 对比
 - [ ] 一份"如何从零设计 Skill"的实操指南
+
+**产品组织线**
+- [ ] Anthropic Growth Team · CASH 自动化增长实验机制
+- [ ] OpenAI / Anthropic / xAI 三家产品组织对比
+- [ ] AI-native 团队的"指标驱动 + 团队原则"落地手册
 
 欢迎 PR 提交你拆解过的 skill 案例（参考 `weread/` 目录的组织方式）。
 
