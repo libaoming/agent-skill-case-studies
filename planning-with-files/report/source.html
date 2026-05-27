@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Planning with Files · 产品设计拆解报告</title>
+<style>
+/* ========== 颜色变量 ========== */
+:root {
+  --orange-deep: #E85D04;
+  --orange-vivid: #FF6B35;
+  --orange-soft: #FFB088;
+  --orange-bg: #FFF4EC;
+  --orange-line: #FFE0CC;
+  --ink: #1A1A1A;
+  --gray-strong: #3D3D3D;
+  --gray: #6B6B6B;
+  --gray-light: #B8B8B8;
+  --bg-soft: #FAFAFA;
+  --border: #ECECEC;
+  --code-bg: #1F1F1F;
+  --code-fg: #E6E6E6;
+}
+
+/* ========== Page Setup ========== */
+@page {
+  size: A4;
+  margin: 22mm 18mm 22mm 18mm;
+  @top-left {
+    content: string(chapter-name);
+    font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+    font-size: 8.5pt;
+    color: var(--gray);
+    letter-spacing: 0.05em;
+  }
+  @top-right {
+    content: "Planning with Files 产品拆解";
+    font-family: "PingFang SC", -apple-system, sans-serif;
+    font-size: 8.5pt;
+    color: var(--gray);
+  }
+  @bottom-right {
+    content: counter(page);
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 9pt;
+    color: var(--orange-deep);
+    font-weight: 600;
+  }
+  @bottom-left {
+    content: "© 2026 · libaoming2@gmail.com";
+    font-family: "PingFang SC", sans-serif;
+    font-size: 7.5pt;
+    color: var(--gray-light);
+  }
+}
+
+@page :first {
+  margin: 0;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+@page toc {
+  @top-left { content: "目录"; }
+}
+
+/* ========== Base ========== */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system,
+               BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  font-size: 10.5pt;
+  line-height: 1.72;
+  font-weight: 400;
+}
+
+/* ========== Cover ========== */
+.cover {
+  page-break-after: always;
+  position: relative;
+  width: 210mm; height: 297mm;
+  margin: 0; padding: 0;
+  background: linear-gradient(135deg, #E85D04 0%, #FF6B35 50%, #FF8C42 100%);
+  color: #fff;
+  overflow: hidden;
+}
+.cover::before {
+  content: "";
+  position: absolute; top: -60mm; right: -60mm;
+  width: 180mm; height: 180mm; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 70%);
+}
+.cover::after {
+  content: "";
+  position: absolute; bottom: -40mm; left: -30mm;
+  width: 120mm; height: 120mm; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 70%);
+}
+.cover-inner {
+  position: relative; z-index: 2;
+  padding: 60mm 20mm 20mm 24mm;
+}
+.cover-inner h1 {
+  font-size: 46pt; font-weight: 800;
+  line-height: 1.15; margin: 0 0 6mm 0;
+  letter-spacing: -0.02em;
+}
+.cover-inner .subtitle {
+  font-size: 20pt; color: rgba(255,255,255,0.88);
+  margin: 0 0 12mm 0; font-weight: 300;
+  line-height: 1.4;
+}
+.cover-tags { display: flex; gap: 3mm; flex-wrap: wrap; margin-top: 10mm; }
+.cover-tags span {
+  padding: 2pt 10pt; border-radius: 12pt;
+  font-size: 9pt; font-weight: 500; letter-spacing: 0.04em;
+}
+.tag-orange { background: rgba(255,255,255,0.22); color: #fff; }
+.tag-white { background: rgba(255,255,255,0.35); color: #fff; }
+.cover-meta {
+  position: absolute; bottom: 22mm; left: 24mm;
+  font-size: 10pt; color: rgba(255,255,255,0.72);
+  line-height: 1.6; z-index: 2;
+}
+
+/* ========== TOC ========== */
+.toc { page: toc; page-break-after: always; }
+.toc h2 { font-size: 22pt; margin: 8mm 0 3mm 0; color: var(--ink); }
+.toc::before {
+  content: ""; display: block;
+  width: 30mm; height: 3pt;
+  background: var(--orange-deep);
+  margin-bottom: 6mm;
+}
+.toc ol {
+  list-style: none; padding: 0; margin: 0;
+  counter-reset: toc-counter;
+}
+.toc ol li {
+  counter-increment: toc-counter;
+  padding: 2.5mm 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 11pt; color: var(--gray-strong);
+}
+.toc ol li::before {
+  content: counter(toc-counter, decimal-leading-zero) " ";
+  font-family: "SF Mono", Menlo, monospace;
+  color: var(--orange-deep); font-weight: 600;
+  margin-right: 3mm;
+}
+
+/* ========== Chapter ========== */
+section.chapter {
+  page-break-before: always;
+  string-set: chapter-name attr(data-name);
+}
+.chapter-num {
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 9pt; color: var(--orange-deep);
+  text-transform: uppercase; letter-spacing: 0.15em;
+  margin-bottom: 2mm; display: block;
+}
+.chapter h1 {
+  font-size: 28pt; font-weight: 700;
+  line-height: 1.2; margin: 0 0 4mm 0; color: var(--ink);
+}
+.chapter .lead {
+  font-size: 11pt; color: var(--gray);
+  line-height: 1.65; margin-bottom: 8mm;
+}
+
+/* ========== Section Headings ========== */
+h2.sec {
+  font-size: 17pt; font-weight: 700;
+  border-left: 4pt solid var(--orange-deep);
+  padding-left: 4mm;
+  margin: 10mm 0 4mm 0;
+  color: var(--ink);
+}
+h3.subsec {
+  font-size: 13pt; font-weight: 600;
+  margin: 7mm 0 3mm 0;
+  color: var(--gray-strong);
+}
+.lead-num {
+  display: inline-block;
+  width: 7mm; height: 7mm; line-height: 7mm;
+  border-radius: 50%;
+  background: var(--orange-deep); color: #fff;
+  text-align: center; font-size: 8pt; font-weight: 700;
+  margin-right: 2mm; vertical-align: middle;
+  font-family: "SF Mono", Menlo, monospace;
+}
+
+/* ========== Callout ========== */
+.callout {
+  background: var(--orange-bg);
+  border-left: 4pt solid var(--orange-deep);
+  padding: 4mm 5mm;
+  margin: 5mm 0;
+  border-radius: 0 4pt 4pt 0;
+  page-break-inside: avoid;
+}
+.callout.info {
+  background: #EEF4FF;
+  border-left-color: #4A7FE5;
+}
+.callout.warn {
+  background: #FFF8E6;
+  border-left-color: #E5A800;
+}
+.callout-title {
+  font-size: 8pt; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--orange-deep);
+  margin-bottom: 1.5mm;
+}
+.callout.info .callout-title { color: #4A7FE5; }
+.callout.warn .callout-title { color: #E5A800; }
+.callout p { margin: 1mm 0; font-size: 10pt; }
+
+/* ========== Pull Quote ========== */
+.pull-quote {
+  border-top: 2pt solid var(--orange-deep);
+  border-bottom: 2pt solid var(--orange-deep);
+  padding: 5mm 3mm;
+  margin: 8mm 0;
+  text-align: center;
+  font-size: 13pt; font-weight: 700;
+  color: var(--ink);
+  line-height: 1.55;
+  page-break-inside: avoid;
+}
+
+/* ========== Stat Cards ========== */
+.stat-row {
+  display: flex; gap: 4mm;
+  margin: 6mm 0;
+}
+.stat-card {
+  flex: 1;
+  border: 1pt solid var(--border);
+  border-top: 3pt solid var(--orange-deep);
+  border-radius: 0 0 4pt 4pt;
+  padding: 4mm 3mm 3mm 3mm;
+  text-align: center;
+  page-break-inside: avoid;
+}
+.stat-card .num {
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 20pt; font-weight: 800;
+  color: var(--orange-deep);
+  display: block; margin-bottom: 1mm;
+}
+.stat-card .label {
+  font-size: 8pt; color: var(--gray);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+/* ========== Tables ========== */
+table {
+  width: 100%; border-collapse: collapse;
+  margin: 4mm 0; font-size: 9.5pt;
+  page-break-inside: avoid;
+}
+thead th {
+  background: var(--ink); color: #fff;
+  padding: 2.5mm 3mm; text-align: left;
+  font-weight: 600; font-size: 9pt;
+}
+tbody td {
+  padding: 2.5mm 3mm;
+  border-bottom: 1pt solid var(--border);
+}
+tbody tr:nth-child(even) { background: var(--bg-soft); }
+td code {
+  background: var(--orange-bg);
+  color: var(--orange-deep);
+  padding: 0.5pt 3pt;
+  border-radius: 2pt;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 8.5pt;
+}
+
+/* ========== Code Block ========== */
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 4mm 5mm;
+  border-radius: 4pt;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 8.5pt;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+  page-break-inside: avoid;
+  margin: 4mm 0;
+}
+
+/* ========== Diagram ========== */
+.diagram {
+  background: var(--bg-soft);
+  border: 1pt solid var(--border);
+  padding: 4mm 5mm;
+  border-radius: 4pt;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 8pt; line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+  page-break-inside: avoid;
+  margin: 4mm 0;
+}
+
+/* ========== Tag Pill ========== */
+.pill {
+  display: inline-block;
+  padding: 1pt 7pt;
+  background: var(--orange-bg);
+  color: var(--orange-deep);
+  border-radius: 8pt;
+  font-size: 8pt; font-weight: 600;
+  margin-right: 2mm;
+}
+.pill.green { background: #E8F5E9; color: #2E7D32; }
+.pill.blue { background: #E3F2FD; color: #1565C0; }
+.pill.gray { background: #F5F5F5; color: #616161; }
+
+/* ========== Lists ========== */
+ul, ol { padding-left: 6mm; margin: 2mm 0; }
+li { margin: 1mm 0; font-size: 10pt; }
+
+/* ========== Misc ========== */
+p { margin: 2mm 0 3mm 0; }
+strong { font-weight: 700; }
+a { color: var(--orange-deep); text-decoration: none; }
+
+.two-col {
+  display: flex; gap: 5mm;
+  margin: 4mm 0;
+}
+.two-col > div { flex: 1; }
+
+.card {
+  border: 1pt solid var(--border);
+  border-radius: 4pt;
+  padding: 4mm 5mm;
+  margin: 3mm 0;
+  page-break-inside: avoid;
+}
+.card-title {
+  font-size: 11pt; font-weight: 700;
+  color: var(--ink); margin-bottom: 2mm;
+}
+
+.timeline-item {
+  border-left: 2pt solid var(--orange-line);
+  padding: 2mm 0 4mm 5mm;
+  margin-left: 3mm;
+}
+.timeline-date {
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 8pt; color: var(--orange-deep);
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER ==================== -->
+<div class="cover">
+  <div class="cover-inner">
+    <h1>Planning<br>with Files</h1>
+    <p class="subtitle">Manus 式文件规划技能<br>产品设计拆解报告</p>
+    <div class="cover-tags">
+      <span class="tag-orange">Context Engineering</span>
+      <span class="tag-white">Claude Code Skill</span>
+      <span class="tag-orange">AI Agent Workflow</span>
+      <span class="tag-white">22K+ Stars</span>
+    </div>
+  </div>
+  <div class="cover-meta">
+    作者：libaoming2@gmail.com<br>
+    版本：v2.43.0 拆解 · 2026-05-27<br>
+    数据来源：github.com/OthmanAdi/planning-with-files
+  </div>
+</div>
+
+<!-- ==================== TOC ==================== -->
+<div class="toc">
+  <h2>目录</h2>
+  <ol>
+    <li>产品概览 — 一句话说清它是什么</li>
+    <li>问题定义 — 解决了哪个痛点</li>
+    <li>核心机制 — 三文件模式 + Hooks 架构</li>
+    <li>设计原理 — 六大 Manus 原则拆解</li>
+    <li>工程实现 — 17+ IDE 跨平台策略</li>
+    <li>安全设计 — 从漏洞到防御</li>
+    <li>增长飞轮 — 社区策略与数据</li>
+    <li>评测与效果 — 96.7% 的背后</li>
+    <li>可复用法则 — 五条产品设计启示</li>
+    <li>决策框架 — 你的 Agent 需不需要它</li>
+    <li>附录 — 技术架构图 + 延伸阅读</li>
+  </ol>
+</div>
+
+<!-- ==================== CH01 ==================== -->
+<section class="chapter" data-name="产品概览">
+  <span class="chapter-num">Chapter 01</span>
+  <h1>产品概览</h1>
+  <p class="lead">一个开源 Claude Code 技能插件，把 Manus 价值 20 亿美元的 Context Engineering 方法论打包成可安装的三文件工作流。</p>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <span class="num">22,158</span>
+      <span class="label">GitHub Stars</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">1,971</span>
+      <span class="label">Forks</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">17+</span>
+      <span class="label">支持 IDE</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">v2.43</span>
+      <span class="label">当前版本</span>
+    </div>
+  </div>
+
+  <h2 class="sec">它是什么</h2>
+  <p><strong>Planning with Files</strong> 是一个基于 Markdown 文件的 AI Agent 工作流技能。它的核心主张：</p>
+
+  <div class="pull-quote">
+    Context Window = RAM（易失、有限）<br>
+    Filesystem = Disk（持久、无限）<br>
+    → 任何重要信息都必须写入磁盘
+  </div>
+
+  <p>安装后，Agent 在处理复杂任务时会自动创建三个文件：</p>
+  <table>
+    <thead><tr><th>文件</th><th>用途</th><th>类比</th></tr></thead>
+    <tbody>
+      <tr><td><code>task_plan.md</code></td><td>阶段规划、进度追踪、错误记录</td><td>项目管理看板</td></tr>
+      <tr><td><code>findings.md</code></td><td>研究发现、技术决策、外部信息</td><td>知识库 / wiki</td></tr>
+      <tr><td><code>progress.md</code></td><td>会话日志、测试结果、错误日志</td><td>changelog / 作战日志</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">核心价值主张</h2>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">给 AI Agent 开发者</div>
+      <p>用文件系统做外部记忆，50+ 次 tool call 不丢目标。装一个 skill 获得 Manus 级别的工作流纪律。</p>
+    </div>
+    <div class="card">
+      <div class="card-title">给 AI 产品经理</div>
+      <p>Context Engineering 的最小可安装实现。一个活教材，展示 attention manipulation、error persistence、completion verification 如何落地。</p>
+    </div>
+  </div>
+
+  <h2 class="sec">关键时间线</h2>
+  <div class="timeline-item">
+    <div class="timeline-date">2025-12-29</div>
+    <p>Meta 以 20 亿美元收购 Manus AI</p>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-date">2026-01-03</div>
+    <p>Planning with Files 创建，把 Manus 博客中的原则编码为 skill</p>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-date">2026-01 ~ 05</div>
+    <p>43 个版本迭代，从单 IDE 扩展到 17+ 平台，引入安全审计和 hash attestation</p>
+  </div>
+  <div class="timeline-item">
+    <div class="timeline-date">2026-05-27</div>
+    <p>v2.43.0 · 22K+ Stars · 社区贡献者 20+</p>
+  </div>
+</section>
+
+<!-- ==================== CH02 ==================== -->
+<section class="chapter" data-name="问题定义">
+  <span class="chapter-num">Chapter 02</span>
+  <h1>问题定义</h1>
+  <p class="lead">AI 编程 Agent 在长任务中表现退化——不是模型不够聪明，是上下文管理的工程问题。</p>
+
+  <h2 class="sec">四个核心痛点</h2>
+
+  <div class="card">
+    <div class="card-title"><span class="lead-num">1</span> 易失记忆（Volatile Memory）</div>
+    <p>Claude Code 的 TodoWrite 工具在 context reset 后消失。Agent 精心维护的任务列表一键清零。</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="lead-num">2</span> 目标漂移（Goal Drift）</div>
+    <p>50+ 次 tool call 之后，原始目标在 context window 中被推到"远端"，模型注意力集中在最近的操作而非全局方向。这就是认知科学中的 <strong>"lost in the middle"</strong> 效应。</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="lead-num">3</span> 隐性错误（Hidden Errors）</div>
+    <p>失败不被记录 → 同一错误反复重试 → token 浪费 + 用户挫败感。Manus 的发现：错误恢复是"真正 agentic 行为最清晰的信号"。</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="lead-num">4</span> 上下文填塞（Context Stuffing）</div>
+    <p>把所有信息都塞进 context window，导致 KV-cache miss、推理成本暴涨（未缓存 token $3/MTok vs 缓存 $0.3/MTok，10 倍差距）。</p>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">洞察</div>
+    <p>这四个问题的共同根因是：<strong>AI Agent 缺少一个文件系统层的"工作记忆"协议</strong>。模型有能力，但没有被约束以结构化地使用能力。Planning with Files 本质上是一个"行为约束 + 记忆外置"的规范。</p>
+  </div>
+</section>
+
+<!-- ==================== CH03 ==================== -->
+<section class="chapter" data-name="核心机制">
+  <span class="chapter-num">Chapter 03</span>
+  <h1>核心机制</h1>
+  <p class="lead">三文件模式 + 生命周期 Hooks = 不靠自觉、靠系统强制的工作流纪律。</p>
+
+  <h2 class="sec">三文件模式详解</h2>
+
+  <div class="diagram">┌─────────────────────────────────────────────────────┐
+│                   task_plan.md                       │
+│  Goal → Phases → Decisions → Errors → Status        │
+│  ↑ PreToolUse Hook 每次 tool call 前自动重读         │
+└───────────────┬──────────────────┬──────────────────┘
+                │                  │
+    ┌───────────▼──────┐  ┌───────▼──────────┐
+    │   findings.md    │  │   progress.md    │
+    │  研究/发现/外部   │  │  会话日志/测试    │
+    │  信息存储(只写)   │  │  结果/错误记录    │
+    └──────────────────┘  └──────────────────┘</div>
+
+  <h2 class="sec">双态架构：休眠 → 激活</h2>
+  <p>PWF 最精妙的设计不是 hooks 本身，而是 <strong>hooks 的激活条件</strong>——所有 5 个 hook 脚本开头都有一个文件存在性门控：</p>
+
+  <div class="diagram">┌─────────────────────────────────────────────────────────┐
+│              每个 Hook 的执行逻辑（伪代码）               │
+├─────────────────────────────────────────────────────────┤
+│                                                         │
+│  1. resolve_plan_dir()                                  │
+│     $PLAN_ID → .planning/.active_plan → newest dir      │
+│     → legacy ./task_plan.md                             │
+│                                                         │
+│  2. if RESOLVED == "" → exit 0   ← 休眠态：静默退出     │
+│                                                         │
+│  3. if ! -f "$PLAN_FILE" → exit 0  ← 无计划文件：退出   │
+│                                                         │
+│  4. [attestation tamper check]   ← 仅到此步才真正执行   │
+│  5. [inject / remind / verify]                          │
+│                                                         │
+└─────────────────────────────────────────────────────────┘</div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">休眠态（未创建 plan 文件）</div>
+      <p>用户未调用 <code>/plan</code>，项目中没有 task_plan.md。所有 hooks 在步骤 2 就 <code>exit 0</code>，<strong>零 token 开销、零上下文注入、零副作用</strong>。Skill 安装后完全透明。</p>
+    </div>
+    <div class="card">
+      <div class="card-title">激活态（plan 文件存在）</div>
+      <p>用户调用 <code>/plan</code> → 三文件被创建 → hooks 检测到 task_plan.md → 进入工作状态：注入、提醒、验证、防篡改全链路启动。</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">设计洞察</div>
+    <p>这不是"装了就一直跑的守护进程"，而是<strong>按需激活的状态机</strong>。用户不需要卸载 skill 来避免开销——只要不创建 plan 文件，hooks 就像不存在一样。这使得全局安装（<code>-g</code>）成为安全的默认选择。</p>
+  </div>
+
+  <h2 class="sec">Hooks 生命周期（激活态）</h2>
+  <p>当 plan 文件存在时，hooks 的完整行为如下：</p>
+
+  <table>
+    <thead><tr><th>Hook 事件</th><th>触发时机</th><th>门控条件</th><th>做什么</th><th>设计意图</th></tr></thead>
+    <tbody>
+      <tr><td><code>UserPromptSubmit</code></td><td>用户发送消息时</td><td>task_plan.md 存在</td><td>注入前 50 行 + progress.md 最后 20 行</td><td>每轮对话刷新全局目标</td></tr>
+      <tr><td><code>PreToolUse</code></td><td>Write/Edit/Bash/Read 前</td><td>task_plan.md 存在</td><td>注入前 30 行 + tamper check</td><td><strong>注意力操控</strong></td></tr>
+      <tr><td><code>PostToolUse</code></td><td>Write/Edit 完成后</td><td>任一 plan 文件存在</td><td>提醒更新 progress.md</td><td>强制进度同步</td></tr>
+      <tr><td><code>Stop</code></td><td>Agent 尝试停止</td><td>task_plan.md 存在</td><td>check-complete.sh 验证</td><td><strong>完成度验证</strong></td></tr>
+      <tr><td><code>PreCompact</code></td><td>context 压缩前</td><td>task_plan.md 存在</td><td>提醒刷新 + 打印 SHA-256</td><td>压缩前写盘</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">关键设计决策</div>
+    <p><strong>PreToolUse Hook 只读前 30 行</strong>——这是刻意的。太少则目标刷新不充分，太多则浪费 token 且可能冲刷当前工作的注意力。30 行大约覆盖 Goal + Current Phase + 前 2-3 个 Phase 的状态。这个数字反映了对"注意力预算"的精确把控。</p>
+  </div>
+
+  <h2 class="sec">五大行为规则</h2>
+  <table>
+    <thead><tr><th>规则</th><th>内容</th><th>强制机制</th></tr></thead>
+    <tbody>
+      <tr><td><strong>R1</strong> Plan First</td><td>复杂任务必须先建 task_plan.md</td><td>Skill prompt 指令</td></tr>
+      <tr><td><strong>R2</strong> 2-Action Rule</td><td>每 2 次浏览/搜索后必须写 findings.md</td><td>Skill prompt 指令</td></tr>
+      <tr><td><strong>R3</strong> Read Before Decide</td><td>重大决策前重读计划</td><td>PreToolUse Hook</td></tr>
+      <tr><td><strong>R4</strong> Log ALL Errors</td><td>每个错误都记录+记录解决方案</td><td>3-Strike Protocol</td></tr>
+      <tr><td><strong>R5</strong> Never Repeat Failures</td><td><code>if failed: next != same</code></td><td>Errors 表 + Skill prompt</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">Plan Resolution 算法</h2>
+  <p>v2.36+ 引入了并行计划隔离，解决同一 repo 多任务冲突：</p>
+  <pre>
+优先级链:
+  1. $PLAN_ID 环境变量 → .planning/${PLAN_ID}/
+  2. .planning/.active_plan 文件内容 → 对应目录
+  3. .planning/ 下 mtime 最新的子目录
+  4. 项目根目录的 task_plan.md（legacy 兼容）</pre>
+</section>
+
+<!-- ==================== CH04 ==================== -->
+<section class="chapter" data-name="设计原理">
+  <span class="chapter-num">Chapter 04</span>
+  <h1>设计原理</h1>
+  <p class="lead">还原 Manus 的六大 Context Engineering 原则，以及 Planning with Files 如何编码每一条。</p>
+
+  <h2 class="sec">原则一：Design Around KV-Cache</h2>
+  <div class="callout info">
+    <div class="callout-title">Manus 数据</div>
+    <p>生产环境输入/输出 token 比 ~100:1。缓存 token $0.30/MTok vs 未缓存 $3/MTok = <strong>10x 成本差异</strong>。</p>
+  </div>
+  <p><strong>PWF 实现：</strong>Hook 注入顺序固定、progress.md 时间戳被正则归一化（<code>T00:00:00Z</code>），避免每次注入的微小差异破坏缓存前缀。</p>
+
+  <h2 class="sec">原则二：Mask, Don't Remove</h2>
+  <p>不要动态删除工具（破坏 KV-cache），用 logit masking 代替。PWF 在 v2.21.0 安全加固时<strong>选择移除 WebFetch/WebSearch 出 allowed-tools 而非运行时屏蔽</strong>——这是一个务实的安全 tradeoff：放弃少量缓存友好性换取注入安全。</p>
+
+  <h2 class="sec">原则三：文件系统即外部记忆</h2>
+  <p>这是 PWF 的<strong>核心本体论</strong>——三文件模式就是这条原则的直接编码。</p>
+
+  <h2 class="sec">原则四：通过诵读操控注意力</h2>
+  <div class="pull-quote">
+    "Creates and updates todo.md throughout tasks to push global plan<br>into model's recent attention span."<br>
+    — Manus 博客
+  </div>
+  <p><strong>PWF 实现：</strong>PreToolUse Hook 在每次 Write/Edit/Bash/Read 前注入 task_plan.md 前 30 行。这不是"提醒"，这是<strong>系统级的注意力操控</strong>——把目标强制推入模型的近端注意力窗口。</p>
+
+  <h2 class="sec">原则五：保留错误路径</h2>
+  <p>"Leave the wrong turns in the context." PWF 通过 Errors Encountered 表和 3-Strike Error Protocol 将这条原则结构化——不只是"留在 context"，而是用表格格式让错误信息<strong>可检索、可学习</strong>。</p>
+
+  <h2 class="sec">原则六：不要被 Few-shot 带偏</h2>
+  <p>重复的 action-observation 对会导致模型漂移。PWF 通过 <strong>phase 状态变更</strong>（pending → in_progress → complete）天然引入变化，避免单调循环。</p>
+</section>
+
+<!-- ==================== CH05 ==================== -->
+<section class="chapter" data-name="工程实现">
+  <span class="chapter-num">Chapter 05</span>
+  <h1>工程实现</h1>
+  <p class="lead">17+ IDE 支持的背后：一套核心 + N 套适配器的工程策略。</p>
+
+  <h2 class="sec">分层适配架构</h2>
+  <table>
+    <thead><tr><th>层级</th><th>内容</th><th>维护策略</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Canonical</strong></td><td><code>skills/planning-with-files/SKILL.md</code></td><td>所有改动先落此文件</td></tr>
+      <tr><td><strong>IDE Mirrors</strong></td><td><code>.cursor/ .gemini/ .codex/ .kiro/</code> 等 14 份</td><td>版本号 parity lock + bump-version.py 批量更新</td></tr>
+      <tr><td><strong>Language Variants</strong></td><td>ar / de / es / zh / zht 五个语言包</td><td>独立 SKILL.md + 独立模板</td></tr>
+      <tr><td><strong>Plugin Surface</strong></td><td><code>commands/</code> 目录（只有 plugin 安装路径带）</td><td>/plan-goal /plan-loop 等斜杠命令</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">平台适配差异</h2>
+  <table>
+    <thead><tr><th>IDE</th><th>集成方式</th><th>特殊处理</th></tr></thead>
+    <tbody>
+      <tr><td>Claude Code</td><td>SKILL.md + Hooks + Plugin</td><td>完整体验，PreCompact 支持</td></tr>
+      <tr><td>Cursor</td><td>Skills + hooks.json</td><td>无 PreCompact，独立 hook 脚本</td></tr>
+      <tr><td>Gemini CLI</td><td>Skills + settings.json</td><td>不同生命周期事件名</td></tr>
+      <tr><td>Kiro</td><td>Agent Skill layout</td><td>独有的 <code>#[[file:]]</code> 引用语法</td></tr>
+      <tr><td>Codex</td><td>Skills + Hooks + PermissionRequest</td><td>权限弹窗注入计划上下文</td></tr>
+      <tr><td>OpenCode</td><td>Skills + SQLite session</td><td>v2.38.0 重写 catchup 适配 SQLite</td></tr>
+      <tr><td>Pi Agent</td><td>TypeScript extension</td><td>四模式系统 (auto/parity/cache-safe/notify)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">工程启示</div>
+    <p>17 份 SKILL.md 镜像的维护成本是巨大的——v2.43.0 发现 <code>.continue</code> 和 <code>.gemini</code> 已落后 9 个版本。作者的应对策略：<code>bump-version.py</code> 自动化 + <code>test_skill_md_version_parity.py</code> 回归测试。这是"跨平台 ≠ 写一份代码"的真实写照。</p>
+  </div>
+
+  <h2 class="sec">Session Recovery 机制</h2>
+  <p><code>session-catchup.py</code> 在 <code>/clear</code> 后自动扫描前序会话的 JSONL 日志（Claude Code）或 SQLite（OpenCode），定位最后一次对 planning 文件的写入，然后提取之后的所有对话和工具调用——这是一个精巧的"时间旅行"恢复策略。</p>
+</section>
+
+<!-- ==================== CH06 ==================== -->
+<section class="chapter" data-name="安全设计">
+  <span class="chapter-num">Chapter 06</span>
+  <h1>安全设计</h1>
+  <p class="lead">从 prompt injection 漏洞到两层防御体系——一个开源 Agent 技能的安全演化史。</p>
+
+  <h2 class="sec">漏洞：Hook 注入放大器</h2>
+  <p>v2.21.0 之前，<code>allowed-tools</code> 包含 <code>WebFetch</code> 和 <code>WebSearch</code>。组合 PreToolUse Hook 的自动重读，形成了一个 <strong>indirect prompt injection amplification</strong>：</p>
+  <pre>
+WebSearch(恶意网站) → 内容写入 task_plan.md
+  → PreToolUse Hook 在每次 tool call 前注入
+  → 恶意指令在每次操作中被放大
+  → Agent 被持续控制</pre>
+
+  <div class="callout warn">
+    <div class="callout-title">警示</div>
+    <p>使 skill 有效的机制（hook 自动重读）和使其危险的机制（自动注入不可信内容）是同一个。这是 context engineering 的固有张力：<strong>注意力操控 = 注入放大面</strong>。</p>
+  </div>
+
+  <h2 class="sec">两层防御</h2>
+  <table>
+    <thead><tr><th>层</th><th>版本</th><th>机制</th><th>防什么</th></tr></thead>
+    <tbody>
+      <tr><td><strong>L1</strong> 分隔符框架</td><td>v2.36.1</td><td><code>===BEGIN/END PLAN DATA===</code> 包裹 + 标记为"structured data"</td><td>降低模型把数据当指令的概率</td></tr>
+      <tr><td><strong>L2</strong> Hash Attestation</td><td>v2.37.0</td><td>SHA-256 锁定 task_plan.md 内容，mismatch 时拒绝注入</td><td>外部篡改文件后注入被阻断</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Attestation 流程：</strong>用户运行 <code>/plan-attest</code> → 计算当前 task_plan.md 的 SHA-256 → 写入 <code>.attestation</code> 文件 → 后续每次 Hook 触发时比对 hash → 不匹配则输出 <code>[PLAN TAMPERED]</code> 并拒绝注入。</p>
+
+  <div class="callout info">
+    <div class="callout-title">设计洞察</div>
+    <p>作者还加入了 <strong>mtime-keyed cache</strong> 优化：如果 task_plan.md 的 mtime 没变化，跳过 SHA-256 计算直接用缓存值。这解决了 Windows Git Bash 上每次 tool call 都要计算 hash 的性能问题——安全不能以牺牲体验为代价。</p>
+  </div>
+</section>
+
+<!-- ==================== CH07 ==================== -->
+<section class="chapter" data-name="增长飞轮">
+  <span class="chapter-num">Chapter 07</span>
+  <h1>增长飞轮</h1>
+  <p class="lead">5 个月 22K stars 的增长解剖——这不是运气，是结构性飞轮。</p>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <span class="num">22,158</span>
+      <span class="label">Stars</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">1,971</span>
+      <span class="label">Forks</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">43</span>
+      <span class="label">版本发布</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">6</span>
+      <span class="label">语言</span>
+    </div>
+  </div>
+
+  <h2 class="sec">飞轮结构</h2>
+  <div class="diagram">叙事锚定（"$2B Manus 的秘密"）
+      ↓
+  好奇心驱动的 Star/Fork
+      ↓
+  用户试用 → 发现真的有效 → 提交 PR
+      ↓
+  更多 IDE 适配 → 更大的可装机量
+      ↓
+  更多 fork/extension → 社区飞轮
+      ↓
+  反哺叙事（"17+ IDE、6 语言、社区贡献"）</div>
+
+  <h2 class="sec">关键增长策略</h2>
+  <div class="card">
+    <div class="card-title"><span class="lead-num">1</span> 叙事绑定</div>
+    <p>"Work like Manus — the AI agent company Meta acquired for $2 billion." 一句话完成定位。用户不需要理解 context engineering，只需要知道"20 亿美元公司的秘密"。</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="lead-num">2</span> 贡献者飞轮</div>
+    <p>每个 PR 都在 CHANGELOG 中详细致谢（"thanks @xxx!"）、CONTRIBUTORS.md 列全名。低门槛贡献（翻译、IDE 适配、文档修复）降低参与成本。</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="lead-num">3</span> 平台最大化</div>
+    <p>从 Claude Code 一个平台扩展到 17+，每个新平台都是一个增量分发渠道。Kiro、Gemini、Codex 用户搜 "planning skill" 时都能找到它。</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="lead-num">4</span> 多语言扩展</div>
+    <p>阿拉伯语、德语、西班牙语、简/繁中文——让非英语开发者也能用。每个语言 variant 自带独立安装命令。</p>
+  </div>
+</section>
+
+<!-- ==================== CH08 ==================== -->
+<section class="chapter" data-name="评测与效果">
+  <span class="chapter-num">Chapter 08</span>
+  <h1>评测与效果</h1>
+  <p class="lead">用 Anthropic 官方 skill-creator 框架做评测：30 项可验证断言，96.7% 通过率。</p>
+
+  <h2 class="sec">评测方法论</h2>
+  <table>
+    <thead><tr><th>维度</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>框架</td><td>Anthropic skill-creator（executor → grader → comparator → analyzer）</td></tr>
+      <tr><td>模型</td><td>claude-sonnet-4-6</td></tr>
+      <tr><td>任务</td><td>5 类（CLI 工具/调研/debug/迁移/CI-CD）</td></tr>
+      <tr><td>执行</td><td>10 个并行 subagent（5 with_skill + 5 without_skill）</td></tr>
+      <tr><td>断言</td><td>30 项，全部客观可验证（文件存在性、section header、字段计数）</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">核心结果</h2>
+  <div class="stat-row">
+    <div class="stat-card">
+      <span class="num">96.7%</span>
+      <span class="label">with_skill 通过率</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">6.7%</span>
+      <span class="label">without_skill 通过率</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">3/3</span>
+      <span class="label">A/B 盲评全胜</span>
+    </div>
+    <div class="stat-card">
+      <span class="num">+68%</span>
+      <span class="label">Token 开销增加</span>
+    </div>
+  </div>
+
+  <h2 class="sec">分项结果</h2>
+  <table>
+    <thead><tr><th>任务</th><th>with_skill</th><th>without_skill</th><th>差异</th></tr></thead>
+    <tbody>
+      <tr><td>todo-cli</td><td>7/7 (100%)</td><td>0/7 (0%)</td><td>+7</td></tr>
+      <tr><td>research-frameworks</td><td>6/6 (100%)</td><td>0/6 (0%)</td><td>+6</td></tr>
+      <tr><td>debug-fastapi</td><td>5/5 (100%)</td><td>0/5 (0%)</td><td>+5</td></tr>
+      <tr><td>django-migration</td><td>5/6 (83%)</td><td>0/6 (0%)</td><td>+5</td></tr>
+      <tr><td>cicd-pipeline</td><td>6/6 (100%)</td><td>2/6 (33%)</td><td>+4</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">评测的诚实</div>
+    <p>作者标注了 <strong>skill 的性质是 encoded preference（编码偏好）而非 capability uplift（能力提升）</strong>。Claude 本身可以规划——skill 只是强制使用特定的三文件模式。评测衡量的是工作流保真度，而非通用规划能力。这种诚实的评测定位值得学习。</p>
+  </div>
+
+  <h2 class="sec">成本分析</h2>
+  <p>with_skill 平均使用 19,926 token / 115s，比 without_skill（11,899 / 98s）多 68% token、17% 时间。额外成本来自：三个文件的创建、phase/status 字段的维护、decisions 和 error 表的填写。作者将此定性为"用速度换结构"的 <strong>intended tradeoff</strong>。</p>
+</section>
+
+<!-- ==================== CH09 ==================== -->
+<section class="chapter" data-name="可复用法则">
+  <span class="chapter-num">Chapter 09</span>
+  <h1>可复用法则</h1>
+  <p class="lead">从 Planning with Files 的设计中提炼出五条可迁移的产品/工程原则。</p>
+
+  <h2 class="sec">法则一：系统强制优于行为建议</h2>
+  <div class="card">
+    <p>"记得更新进度" 写在 prompt 里效果有限。但把它放在 <strong>PostToolUse Hook</strong> 里，每次 Write/Edit 后自动触发——这不再是建议，而是系统设施。</p>
+    <p><strong>迁移：</strong>当你设计 Agent 工作流时，问自己：这个行为可以从 prompt 指令变成 hook/middleware 强制执行吗？</p>
+  </div>
+
+  <h2 class="sec">法则二：注意力是可工程化的资源</h2>
+  <div class="card">
+    <p>Transformer 的注意力不是均匀分布的——最近端的 token 权重更高。PWF 利用这一点，通过 PreToolUse Hook 在每次操作前把目标文件注入到 context 最末端，<strong>系统性地操控模型的注意力分布</strong>。</p>
+    <p><strong>迁移：</strong>你需要 Agent 持续关注什么信息？考虑在 hook 中定期"诵读"它，而非指望模型自己记得。</p>
+  </div>
+
+  <h2 class="sec">法则三：安全与功能共享同一管道</h2>
+  <div class="card">
+    <p>PreToolUse Hook 让 skill 有效（注意力操控），同时也让它危险（注入放大）。<strong>你最强的功能管道往往也是最大的攻击面。</strong></p>
+    <p><strong>迁移：</strong>对每个"自动注入"管道做 threat model。特别是：自动重读的文件是否可能被外部写入？</p>
+  </div>
+
+  <h2 class="sec">法则四：叙事绑定胜过功能描述</h2>
+  <div class="card">
+    <p>"Manus-style file-based planning" 的传播力远超 "a skill that creates markdown files for planning"。绑定一个 $2B 收购事件让产品自带传播力。</p>
+    <p><strong>迁移：</strong>你的产品能绑定一个已被验证的高价值叙事吗？描述功能时用"像 X 一样工作"而非列举 feature。</p>
+  </div>
+
+  <h2 class="sec">法则五：跨平台是增长策略而非技术选型</h2>
+  <div class="card">
+    <p>支持 17+ IDE 不是因为技术上必须，而是每个平台都是一个独立的分发渠道。成本是高的（14 份镜像的维护）但回报也是高的（1971 forks 中相当一部分来自非 Claude Code 用户）。</p>
+    <p><strong>迁移：</strong>如果你的 Agent 技能是平台无关的知识/方法论，考虑用 <a href="https://agentskills.io">Agent Skills</a> 规范做多平台分发。</p>
+  </div>
+</section>
+
+<!-- ==================== CH10 ==================== -->
+<section class="chapter" data-name="决策框架">
+  <span class="chapter-num">Chapter 10</span>
+  <h1>决策框架</h1>
+  <p class="lead">一个 checklist：你的 Agent 项目是否需要 Planning with Files？</p>
+
+  <h2 class="sec">适用性评分表</h2>
+  <table>
+    <thead><tr><th>条件</th><th>是</th><th>否</th></tr></thead>
+    <tbody>
+      <tr><td>任务通常需要 5+ 次 tool call</td><td>+3</td><td>0</td></tr>
+      <tr><td>任务跨越多个阶段/步骤</td><td>+2</td><td>0</td></tr>
+      <tr><td>经常需要 /clear 或 context 压缩</td><td>+3</td><td>0</td></tr>
+      <tr><td>涉及研究/探索（需要积累发现）</td><td>+2</td><td>0</td></tr>
+      <tr><td>Agent 经常"忘记"原始目标</td><td>+3</td><td>0</td></tr>
+      <tr><td>同一错误反复出现</td><td>+2</td><td>0</td></tr>
+      <tr><td>对 token 成本极度敏感（+68%不可接受）</td><td>0</td><td>-2</td></tr>
+      <tr><td>任务大多是单次问答/简单编辑</td><td>0</td><td>-3</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <div class="callout-title">评分指南</div>
+    <p><strong>10+</strong>：强烈推荐安装。<strong>5-9</strong>：值得试用，观察实际效果。<strong>&lt;5</strong>：可能过重，考虑只借鉴三文件模式的思路。<strong>&lt;0</strong>：不适用，你的场景不需要这种结构化工作流。</p>
+  </div>
+
+  <h2 class="sec">替代方案对比</h2>
+  <table>
+    <thead><tr><th>方案</th><th>优势</th><th>劣势</th></tr></thead>
+    <tbody>
+      <tr><td><strong>PWF（本报告主角）</strong></td><td>完整 hooks 链、安全审计、社区验证</td><td>14 份镜像维护、+68% token 成本</td></tr>
+      <tr><td>自建三文件 prompt</td><td>零依赖、完全可控</td><td>缺 hooks 强制、缺 session recovery</td></tr>
+      <tr><td>Claude Code 内置 /plan</td><td>原生支持、零安装</td><td>无持久化、context reset 后丢失</td></tr>
+      <tr><td>外置 Agent framework</td><td>可跨模型、可编程</td><td>重量级、需要开发投入</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ==================== CH11 ==================== -->
+<section class="chapter" data-name="附录">
+  <span class="chapter-num">Chapter 11</span>
+  <h1>附录</h1>
+  <p class="lead">架构图、数据来源、延伸阅读。</p>
+
+  <h2 class="sec">Hook 触发流程图（含门控）</h2>
+  <div class="diagram">用户输入
+  │
+  ├─ UserPromptSubmit Hook
+  │   ├─ resolve_plan_dir()
+  │   ├─ task_plan.md 不存在? → exit 0（静默，零开销）
+  │   └─ 存在 → 注入前50行 + progress.md 尾20行 + tamper check
+  │
+  ├─ Agent 选择工具
+  │   └─ PreToolUse Hook (Write|Edit|Bash|Read)
+  │       ├─ resolve_plan_dir()
+  │       ├─ task_plan.md 不存在? → exit 0（静默）
+  │       └─ 存在 → 注入前30行 + tamper check
+  │
+  ├─ 工具执行
+  │   └─ PostToolUse Hook (Write|Edit)
+  │       ├─ 任一 plan 文件存在?
+  │       ├─ 不存在 → 静默跳过
+  │       └─ 存在 → 提醒更新 progress.md
+  │
+  ├─ Context 压缩触发
+  │   └─ PreCompact Hook
+  │       ├─ resolve_plan_dir()
+  │       ├─ task_plan.md 不存在? → exit 0（静默）
+  │       └─ 存在 → 提醒刷新 + 打印 Plan-SHA256
+  │
+  └─ Agent 尝试停止
+      └─ Stop Hook
+          ├─ resolve → check-complete.sh
+          ├─ task_plan.md 不存在? → "无活跃计划" exit 0
+          └─ 存在 → 检查 phase 完成度 → 未完成则继续
+
+  ┌──────────────────────────────────────────────────┐
+  │  核心模式：所有 Hook 共享同一个门控逻辑          │
+  │  resolve_plan_dir → file exists? → exit 0 / run  │
+  │  休眠态 = 全部 exit 0 = 零 token 开销           │
+  └──────────────────────────────────────────────────┘</div>
+
+  <h2 class="sec">文件结构概览</h2>
+  <div class="diagram">planning-with-files/
+├── skills/planning-with-files/     ← Canonical SKILL.md
+│   ├── SKILL.md (371行)
+│   ├── templates/ (3个模板)
+│   ├── scripts/ (7个脚本)
+│   ├── reference.md (Manus 原则)
+│   └── examples.md (使用示例)
+├── .cursor/ .gemini/ .codex/ ...   ← 14份 IDE 镜像
+├── commands/                       ← Plugin 专属斜杠命令
+├── docs/                           ← 23份文档
+├── tests/                          ← 18个测试文件
+└── scripts/                        ← 顶层共享脚本</div>
+
+  <h2 class="sec">数据来源</h2>
+  <table>
+    <thead><tr><th>数据</th><th>来源</th><th>获取时间</th></tr></thead>
+    <tbody>
+      <tr><td>GitHub 统计</td><td>gh repo view (GitHub API)</td><td>2026-05-27</td></tr>
+      <tr><td>代码与文档</td><td>git clone (commit 6f94643)</td><td>2026-05-27</td></tr>
+      <tr><td>评测数据</td><td>docs/evals.md (作者自述)</td><td>v2.22.0 评测</td></tr>
+      <tr><td>Manus 原则</td><td>reference.md → manus.im/blog</td><td>2025-12 博客</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">延伸阅读</h2>
+  <ul>
+    <li>Manus Context Engineering 博客：manus.im/blog/Context-Engineering-for-AI-Agents</li>
+    <li>Anthropic Agent Skills 规范：code.claude.com/docs/en/skills</li>
+    <li>Lance Martin 的 Manus 架构分析（PWF reference.md 引用来源）</li>
+    <li>Agent Skills 开放标准：agentskills.io</li>
+  </ul>
+
+  <h2 class="sec">版本信息</h2>
+  <table>
+    <thead><tr><th>项目</th><th>值</th></tr></thead>
+    <tbody>
+      <tr><td>报告版本</td><td>v1.0</td></tr>
+      <tr><td>分析对象版本</td><td>v2.43.0</td></tr>
+      <tr><td>生成日期</td><td>2026-05-27</td></tr>
+      <tr><td>生成工具</td><td>Claude Opus 4.7 + weasyprint</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</body>
+</html>
