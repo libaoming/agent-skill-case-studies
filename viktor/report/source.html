@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Viktor · AI Coworker 投资备忘录</title>
+<style>
+/* ========== 颜色变量 ========== */
+:root {
+  --orange-deep: #E85D04;
+  --orange-vivid: #FF6B35;
+  --orange-soft: #FFB088;
+  --orange-bg: #FFF4EC;
+  --orange-line: #FFE0CC;
+  --ink: #1A1A1A;
+  --gray-strong: #3D3D3D;
+  --gray: #6B6B6B;
+  --gray-light: #B8B8B8;
+  --bg-soft: #FAFAFA;
+  --border: #ECECEC;
+  --code-bg: #1F1F1F;
+  --code-fg: #E6E6E6;
+}
+
+/* ========== Page Setup ========== */
+@page {
+  size: A4;
+  margin: 22mm 18mm 22mm 18mm;
+  @top-left {
+    content: string(chapter-name);
+    font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif;
+    font-size: 8.5pt;
+    color: var(--gray);
+    letter-spacing: 0.05em;
+  }
+  @top-right {
+    content: "Viktor · 投资备忘录";
+    font-family: "PingFang SC", -apple-system, sans-serif;
+    font-size: 8.5pt;
+    color: var(--gray);
+  }
+  @bottom-right {
+    content: counter(page);
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 9pt;
+    color: var(--orange-deep);
+    font-weight: 600;
+  }
+  @bottom-left {
+    content: "© 2026 · libaoming2@gmail.com";
+    font-family: "PingFang SC", sans-serif;
+    font-size: 7.5pt;
+    color: var(--gray-light);
+  }
+}
+
+@page :first {
+  margin: 0;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+@page toc {
+  @top-left { content: "目录"; }
+}
+
+/* ========== Base ========== */
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system,
+               BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  color: var(--ink);
+  font-size: 10.5pt;
+  line-height: 1.72;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Cover ========== */
+.cover {
+  page-break-after: always;
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(135deg, #E85D04 0%, #FF6B35 50%, #FF8C42 100%);
+  color: #fff;
+  overflow: hidden;
+}
+
+.cover::before {
+  content: "";
+  position: absolute;
+  top: -60mm;
+  right: -60mm;
+  width: 180mm;
+  height: 180mm;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 70%);
+}
+
+.cover::after {
+  content: "";
+  position: absolute;
+  bottom: -40mm;
+  left: -30mm;
+  width: 120mm;
+  height: 120mm;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 70%);
+}
+
+.cover-inner {
+  position: relative;
+  z-index: 2;
+  padding: 32mm 24mm;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cover-badge {
+  display: inline-block;
+  padding: 6pt 14pt;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 100pt;
+  font-size: 9pt;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  width: fit-content;
+}
+
+.cover-title {
+  font-size: 52pt;
+  font-weight: 800;
+  line-height: 1.05;
+  margin-top: 90mm;
+  letter-spacing: -0.02em;
+}
+
+.cover-title .accent {
+  display: block;
+  color: #FFE0CC;
+  font-size: 22pt;
+  font-weight: 400;
+  margin-top: 6mm;
+  letter-spacing: 0.02em;
+}
+
+.cover-sub {
+  margin-top: 12mm;
+  font-size: 13pt;
+  font-weight: 300;
+  max-width: 130mm;
+  line-height: 1.55;
+  color: rgba(255,255,255,0.95);
+}
+
+.cover-meta {
+  border-top: 1px solid rgba(255,255,255,0.3);
+  padding-top: 6mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-size: 9.5pt;
+  color: rgba(255,255,255,0.9);
+}
+
+.cover-meta-block { line-height: 1.6; }
+.cover-meta-block .k {
+  display: block;
+  font-size: 7.5pt;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 2pt;
+}
+
+.cover-tag-row {
+  margin-top: 6mm;
+  display: flex;
+  gap: 8pt;
+}
+.cover-tag {
+  display: inline-block;
+  padding: 3pt 10pt;
+  background: rgba(0,0,0,0.18);
+  border-radius: 4pt;
+  font-size: 8.5pt;
+  font-family: "SF Mono", Menlo, monospace;
+}
+
+/* ========== TOC ========== */
+.toc {
+  page: toc;
+  page-break-after: always;
+}
+
+.toc h2 {
+  font-size: 26pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 4mm 0;
+  letter-spacing: -0.01em;
+}
+
+.toc-line {
+  width: 30mm;
+  height: 3pt;
+  background: var(--orange-deep);
+  margin-bottom: 12mm;
+}
+
+.toc ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: toc;
+}
+
+.toc ol li {
+  counter-increment: toc;
+  display: flex;
+  align-items: baseline;
+  padding: 5pt 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 11pt;
+}
+
+.toc ol li::before {
+  content: counter(toc, decimal-leading-zero);
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 9pt;
+  color: var(--orange-deep);
+  width: 16mm;
+  font-weight: 600;
+}
+
+.toc ol li .title { flex: 1; color: var(--gray-strong); font-weight: 500; }
+.toc ol li .sub { color: var(--gray); font-size: 9.5pt; margin-left: 8pt; }
+
+/* ========== Chapter ========== */
+.chapter {
+  page-break-before: always;
+  string-set: chapter-name attr(data-name);
+}
+
+.chapter-header {
+  margin-bottom: 14mm;
+  padding-bottom: 8mm;
+  border-bottom: 2pt solid var(--ink);
+  position: relative;
+}
+
+.chapter-number {
+  display: inline-block;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 10pt;
+  color: var(--orange-deep);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  margin-bottom: 4mm;
+}
+
+.chapter-title {
+  font-size: 32pt;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.chapter-lead {
+  margin-top: 5mm;
+  font-size: 11.5pt;
+  color: var(--gray);
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* ========== Sections ========== */
+h2.sec {
+  font-size: 17pt;
+  font-weight: 700;
+  margin: 12mm 0 4mm;
+  color: var(--ink);
+  padding-left: 4mm;
+  border-left: 4pt solid var(--orange-deep);
+  line-height: 1.3;
+}
+
+h3.subsec {
+  font-size: 12pt;
+  font-weight: 600;
+  margin: 8mm 0 3mm;
+  color: var(--gray-strong);
+}
+
+h4 {
+  font-size: 10.5pt;
+  font-weight: 600;
+  margin: 5mm 0 2mm;
+  color: var(--orange-deep);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+p { margin: 0 0 3mm 0; }
+
+/* ========== Lists ========== */
+ul, ol { padding-left: 6mm; margin: 0 0 4mm 0; }
+ul li, ol li { margin-bottom: 1.5mm; }
+ul li::marker { color: var(--orange-deep); }
+
+/* ========== Tables ========== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 4mm 0 6mm;
+  font-size: 9.5pt;
+  page-break-inside: avoid;
+}
+
+thead {
+  background: var(--ink);
+  color: #fff;
+}
+
+thead th {
+  padding: 3mm 3mm;
+  text-align: left;
+  font-weight: 600;
+  font-size: 9pt;
+  letter-spacing: 0.04em;
+}
+
+tbody td {
+  padding: 2.5mm 3mm;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+tbody tr:nth-child(even) { background: var(--bg-soft); }
+tbody tr:last-child td { border-bottom: none; }
+
+td code, th code {
+  background: rgba(232,93,4,0.08);
+  color: var(--orange-deep);
+  padding: 0 4pt;
+  border-radius: 3pt;
+  font-size: 9pt;
+}
+
+/* ========== Code Blocks ========== */
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 4mm 5mm;
+  border-radius: 4pt;
+  font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 8.5pt;
+  line-height: 1.5;
+  margin: 4mm 0;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  word-break: break-all;
+  page-break-inside: avoid;
+}
+
+pre.flow {
+  background: var(--bg-soft);
+  color: var(--ink);
+  border-left: 3pt solid var(--orange-deep);
+  font-size: 8pt;
+}
+
+code {
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 9pt;
+  background: rgba(232,93,4,0.08);
+  color: var(--orange-deep);
+  padding: 0 4pt;
+  border-radius: 3pt;
+}
+
+/* ========== Callouts ========== */
+.callout {
+  margin: 5mm 0;
+  padding: 4mm 5mm;
+  background: var(--orange-bg);
+  border-left: 4pt solid var(--orange-deep);
+  border-radius: 0 4pt 4pt 0;
+  font-size: 10pt;
+  line-height: 1.65;
+  page-break-inside: avoid;
+}
+
+.callout.info {
+  background: #F0F7FF;
+  border-left-color: #2C7BE5;
+}
+
+.callout.warn {
+  background: #FFF8E1;
+  border-left-color: #F5A623;
+}
+
+.callout-title {
+  font-weight: 700;
+  color: var(--orange-deep);
+  margin-bottom: 2mm;
+  font-size: 9.5pt;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.callout.info .callout-title { color: #2C7BE5; }
+.callout.warn .callout-title { color: #C8861F; }
+
+/* ========== Quote ========== */
+blockquote {
+  margin: 4mm 0;
+  padding: 3mm 5mm;
+  border-left: 3pt solid var(--orange-soft);
+  color: var(--gray-strong);
+  font-style: italic;
+  font-size: 10.5pt;
+  background: var(--bg-soft);
+}
+
+/* ========== Pull Quote ========== */
+.pull-quote {
+  margin: 8mm 0;
+  padding: 8mm;
+  text-align: center;
+  font-size: 14pt;
+  font-weight: 600;
+  color: var(--orange-deep);
+  border-top: 2pt solid var(--orange-deep);
+  border-bottom: 2pt solid var(--orange-deep);
+  line-height: 1.5;
+  page-break-inside: avoid;
+}
+
+/* ========== Stats / Cards ========== */
+.stats {
+  display: flex;
+  gap: 4mm;
+  margin: 5mm 0;
+}
+
+.stat-card {
+  flex: 1;
+  padding: 4mm;
+  background: var(--bg-soft);
+  border-top: 3pt solid var(--orange-deep);
+  border-radius: 0 0 4pt 4pt;
+}
+
+.stat-card .num {
+  font-size: 22pt;
+  font-weight: 800;
+  color: var(--orange-deep);
+  line-height: 1;
+  font-family: "SF Mono", Menlo, monospace;
+}
+
+.stat-card .label {
+  margin-top: 2mm;
+  font-size: 8.5pt;
+  color: var(--gray);
+  line-height: 1.4;
+}
+
+/* ========== ASCII Diagram ========== */
+.diagram {
+  background: #FAFAFA;
+  border: 1px solid var(--border);
+  border-radius: 4pt;
+  padding: 4mm 5mm;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 7.5pt;
+  line-height: 1.5;
+  margin: 4mm 0;
+  white-space: pre;
+  overflow: hidden;
+  page-break-inside: avoid;
+  color: var(--gray-strong);
+}
+
+/* ========== Score Stars ========== */
+.score { color: var(--orange-deep); letter-spacing: 1pt; font-size: 10pt; }
+.score-dim { color: var(--gray-light); }
+
+/* ========== Hr ========== */
+hr {
+  border: none;
+  height: 1px;
+  background: var(--border);
+  margin: 8mm 0;
+}
+
+/* ========== Tag pills ========== */
+.tag {
+  display: inline-block;
+  padding: 1pt 7pt;
+  background: var(--orange-bg);
+  color: var(--orange-deep);
+  border-radius: 100pt;
+  font-size: 8pt;
+  margin-right: 4pt;
+  font-weight: 500;
+}
+
+/* ========== Footer block ========== */
+.report-end {
+  margin-top: 12mm;
+  padding: 6mm 0;
+  text-align: center;
+  border-top: 1pt solid var(--border);
+  color: var(--gray-light);
+  font-size: 9pt;
+}
+
+strong { color: var(--ink); font-weight: 700; }
+
+.lead-num {
+  display: inline-block;
+  width: 7mm;
+  height: 7mm;
+  line-height: 7mm;
+  text-align: center;
+  background: var(--orange-deep);
+  color: #fff;
+  border-radius: 50%;
+  font-family: "SF Mono", Menlo, monospace;
+  font-size: 9pt;
+  font-weight: 700;
+  margin-right: 3pt;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="cover-inner">
+    <div>
+      <span class="cover-badge">Investment Memo · 投资备忘录</span>
+    </div>
+    <div>
+      <div class="cover-title">Viktor
+        <span class="accent">嵌入 Slack / Teams 的 AI Coworker — 深度尽调</span>
+      </div>
+      <div class="cover-sub">10 周做到 $15M ARR、2,000+ 组织付费，拿下波兰科技史上最大 A 轮（$75M，Accel 领投）。本备忘录拆解它的产品护城河、单位经济、增长引擎与竞争卡位，并给出对标判断。</div>
+      <div class="cover-tag-row">
+        <span class="cover-tag">AI Coworker</span>
+        <span class="cover-tag">Enterprise Agent</span>
+        <span class="cover-tag">PLG + SLG</span>
+      </div>
+    </div>
+    <div class="cover-meta">
+      <div class="cover-meta-block">
+        <span class="k">Prepared</span>
+        2026-06-01
+      </div>
+      <div class="cover-meta-block">
+        <span class="k">Analyst</span>
+        libaoming
+      </div>
+      <div class="cover-meta-block">
+        <span class="k">Stage / Round</span>
+        Series A · $75M
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TOC ============ -->
+<div class="toc">
+  <h2>目录</h2>
+  <div class="toc-line"></div>
+  <ol>
+    <li><span class="title">执行摘要与投资判断</span><span class="sub">一页纸结论 + Bull/Bear</span></li>
+    <li><span class="title">公司、团队与融资</span><span class="sub">时间线 · 投资人阵容</span></li>
+    <li><span class="title">市场机会与赛道判断</span><span class="sub">AI 第三波 · TAM</span></li>
+    <li><span class="title">产品与技术护城河</span><span class="sub">云端沙箱 · 代差 · 四问</span></li>
+    <li><span class="title">商业模式与单位经济</span><span class="sub">定价 · LTV/CAC · 案例</span></li>
+    <li><span class="title">增长引擎：Marketing as Trading Book</span><span class="sub">最独特资产</span></li>
+    <li><span class="title">竞争格局与卡位</span><span class="sub">竞品矩阵 · 四象限</span></li>
+    <li><span class="title">风险与未解问题</span><span class="sub">尽调红旗清单</span></li>
+    <li><span class="title">对垂直场景 Agent 创业者的启发</span><span class="sub">普适方法 + 降维预警</span></li>
+  </ol>
+</div>
+
+<!-- ============ CH1 ============ -->
+<div class="chapter" data-name="01 执行摘要">
+  <div class="chapter-header">
+    <span class="chapter-number">CHAPTER 01</span>
+    <h1 class="chapter-title">执行摘要与投资判断</h1>
+    <p class="chapter-lead">Viktor 是住在公司 Slack / Microsoft Teams 里的「AI 员工」——你 @它说目标，它在云端有自己一台电脑，写代码、跑工具、跨系统把事直接干完。一句话定位：Not a tool, a hire.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><div class="num">$15M</div><div class="label">公开发布 10 周后的 ARR（年化收入跑率）</div></div>
+    <div class="stat-card"><div class="num">2,000+</div><div class="label">付费组织（全球）</div></div>
+    <div class="stat-card"><div class="num">$75M</div><div class="label">A 轮融资 · Accel 领投</div></div>
+    <div class="stat-card"><div class="num">10x+</div><div class="label">LTV/CAC（较前身 JaceAI 的 ~1 跃升）</div></div>
+  </div>
+
+  <h2 class="sec">为什么值得看</h2>
+  <p>Viktor 在三件事上同时跑通了，而这在 AI 应用里极罕见：① <strong>增长速度</strong>——10 周 $15M ARR；② <strong>付费转化</strong>——B 端真金白银 2,000+ 组织；③ <strong>资本背书</strong>——Accel 领投，Slack 两位联创、Synthesia CEO、DeepMind / Figma / ElevenLabs 高管集体跟投。Accel 合伙人 Zhenya Loginov 公开判断它将成长为 <strong>Cursor 体量</strong>的公司。</p>
+
+  <div class="callout">
+    <div class="callout-title">核心洞察</div>
+    Viktor 的「突然爆发」不是运气，是前一个产品（邮件助手 JaceAI）薄利时代憋出来的增长基础设施（素材工厂 / 广告账户 / KOL 关系 / 渠道）在新品牌上的复利。创始人把这段叫 <strong>Iterate（迭代）而非 Pivot（转型）</strong>：方向从没变，版本接版本跑到某个版本爆。
+  </div>
+
+  <h2 class="sec">投资判断：Bull / Bear</h2>
+  <table>
+    <thead><tr><th style="width:50%">Bull Case（看多）</th><th style="width:50%">Bear Case（看空）</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>切入「Team-Focused AI 员工」蓝海，避开个人助手红海；Accel 称其为 AI 第三波，TAM 对标协作软件品类、可达数百亿美金营收。</td>
+        <td>赛道正在变红海：Glean / Lindy / Manus / Devin / Microsoft Copilot / Claude Cowork 全在逼近，通用大模型厂商（OpenAI/Anthropic）顺手就能做 Slack-native 形态。</td>
+      </tr>
+      <tr>
+        <td>云端沙箱「写代码干活 + 3000+ 工具 + 持久记忆」构成执行深度，不只是 prompt 助手；产出真实交付物（PDF/Excel/部署的 App/PR）。</td>
+        <td>强依赖 Slack / Teams 两个平台的政策与分发，平台方可随时收紧或自营同类能力（平台风险）。</td>
+      </tr>
+      <tr>
+        <td>PLG 启动 + SLG 收钱 + 按用量计费，绕开传统 Enterprise Sales 长采购，单位经济健康（LTV/CAC 10x+）。</td>
+        <td>按用量计费在企业侧易超支引发反弹；最高回报的口碑/转介绍渠道「难规模化」，增长可持续性待验证。</td>
+      </tr>
+      <tr>
+        <td>团队 Meta / Google / Oxford 背景，2023 起在 Agent 方向连续下注两年，执行与增长方法论罕见地成体系。</td>
+        <td>A 轮 post-money 估值未公开披露；$15M 为 run-rate（年化跑率）非确认年收入，留存/账期数据缺失，尽调留白多。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <div class="callout-title">一句话结论</div>
+    Viktor 是 2026 年「AI 数字员工」赛道海外最锋利的样本：产品形态（Slack-native 执行型 coworker）+ 商业模式（PLG→SLG 按量）+ 增长方法论（Marketing as Trading Book）三位一体。最大的不确定性不在它能不能跑，而在<strong>它的卡位能否扛住通用大模型厂商与平台方的降维</strong>。
+  </div>
+</div>
+
+<!-- ============ CH2 ============ -->
+<div class="chapter" data-name="02 公司与团队">
+  <div class="chapter-header">
+    <span class="chapter-number">CHAPTER 02</span>
+    <h1 class="chapter-title">公司、团队与融资</h1>
+    <p class="chapter-lead">一支 Meta 出身、华沙 + 慕尼黑双城运营的小团队，用「两年两次迭代」换来一夜成名。</p>
+  </div>
+
+  <h2 class="sec">关键事实</h2>
+  <table>
+    <thead><tr><th style="width:26%">维度</th><th>事实</th></tr></thead>
+    <tbody>
+      <tr><td>总部</td><td>华沙（Warsaw）+ 慕尼黑（Munich）双城运营（注：个别报道写 Rotterdam，主流口径为华沙）</td></tr>
+      <tr><td>成立</td><td>2023 年</td></tr>
+      <tr><td>联创</td><td>Fryderyk "Fryd" Wiatrowski（CEO）、Peter Albert（CTO），二人在 <strong>Meta AI 研究团队</strong>相识</td></tr>
+      <tr><td>团队</td><td>约 6 名工程师，来自 Meta / Google / Oxford</td></tr>
+      <tr><td>前身产品</td><td><strong>JaceAI</strong>——邮件助手，2023 起做 Agent；发现「收件箱不是 Agent 最好的落地场景」后重心转向 Viktor；JaceAI 现仍作为独立公司运营</td></tr>
+      <tr><td>公开发布</td><td>2026 年 2 月</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">融资与投资人阵容</h2>
+  <div class="stats">
+    <div class="stat-card"><div class="num">$75M</div><div class="label">Series A 总额</div></div>
+    <div class="stat-card"><div class="num">#1</div><div class="label">波兰科技公司史上最大 A 轮（亦称 AI 应用最大 A 轮之一）</div></div>
+    <div class="stat-card"><div class="num">N/A</div><div class="label">Post-money 估值未公开披露</div></div>
+  </div>
+  <table>
+    <thead><tr><th style="width:24%">角色</th><th>名单</th></tr></thead>
+    <tbody>
+      <tr><td>领投</td><td>Accel（伦敦）</td></tr>
+      <tr><td>机构跟投</td><td>Bek Ventures、Kaya VC、Inovo VC、Tenacity Capital</td></tr>
+      <tr><td>天使（高信号）</td><td>Slack 联创 Stewart Butterfield & Cal Henderson、Synthesia CEO Victor Riparbelli，及 Google DeepMind / Figma / ElevenLabs 高管</td></tr>
+    </tbody>
+  </table>
+  <div class="callout info">
+    <div class="callout-title">为什么投资人阵容是强信号</div>
+    Slack 两位联创亲自下注「一个长在 Slack 里的产品」，等于来自分发平台核心的背书；ElevenLabs / Synthesia / DeepMind 高管覆盖了语音、视频、底层模型三条能力线——说明 Viktor 被产业界视为「会用上全栈 AI 能力的执行体」，而非又一个套壳助手。
+  </div>
+</div>
+
+<!-- ============ CH3 ============ -->
+<div class="chapter" data-name="03 市场机会">
+  <div class="chapter-header">
+    <span class="chapter-number">CHAPTER 03</span>
+    <h1 class="chapter-title">市场机会与赛道判断</h1>
+    <p class="chapter-lead">Accel 的论点：个人化职场助手是 AI 采用的「第三波」，体量可对标整个协作软件品类。</p>
+  </div>
+
+  <h2 class="sec">AI 采用三波理论（Accel 框架）</h2>
+  <div class="diagram">第一波  ──  聊天界面（ChatGPT 范式）        你提供材料 → AI 给产出，你是主动方
+第二波  ──  编码助手（Copilot / Cursor）     垂直在 IDE 内，工程师高频使用
+第三波  ──  无处不在的代理（omnipresent）    覆盖职场全域，人人像今天的资深工程师一样高频用 AI
+            ▲ Viktor 卡这一波：Team-Focused、嵌在工作发生的地方（Slack/Teams）</div>
+
+  <h2 class="sec">市场规模与渗透</h2>
+  <ul>
+    <li><strong>TAM 锚点</strong>：投资人主张该市场将扩张到「协作软件品类」的体量，容得下多家大公司分食不同切片；Accel 称个人化职场助理「可产出数百亿美金营收（tens of billions）」。</li>
+    <li><strong>渗透率现状</strong>：Accel 判断除编码、法律、客服等少数领域外，职场 AI 采用率「基本仍为零」——即蓝海尚未被填。</li>
+    <li><strong>切入点选择</strong>：不做独立 SaaS 后台，而是嵌进企业已在用的 Slack / Teams——把获客摩擦降到「装个 App」，这是 GTM 上的关键地利。</li>
+  </ul>
+
+  <div class="callout">
+    <div class="callout-title">关键产品-市场判断（创始人原话提炼）</div>
+    市面几乎所有 AI 助手都在做<strong>个人助手</strong>，没人做<strong>面向团队</strong>的。这是 Viktor 最关键的产品选择，也是 Accel 最终拍板的原因。平均每个团队接入 30+ 个工具/数据源——相当于给一个新员工开的访问权限范围。
+  </div>
+</div>
+
+<!-- ============ CH4 ============ -->
+<div class="chapter" data-name="04 产品与护城河">
+  <div class="chapter-header">
+    <span class="chapter-number">CHAPTER 04</span>
+    <h1 class="chapter-title">产品与技术护城河</h1>
+    <p class="chapter-lead">差异不在「会聊天」，在「云端有台电脑、写代码把活干完、并记住公司」。</p>
+  </div>
+
+  <h2 class="sec">两代产品的分水岭</h2>
+  <table>
+    <thead><tr><th style="width:50%">ChatGPT 范式（工具）</th><th style="width:50%">Viktor 范式（雇员）</th></tr></thead>
+    <tbody>
+      <tr><td>你提供材料 → 它给产出</td><td>你说目标 → 它自己找路径、调工具、把事做完</td></tr>
+      <tr><td>你是主动方，AI 是被动工具</td><td>AI 主动执行，并主动提出优化（曾主动扫某客户 Meta Ads 配置，每周省下约 $10k，任务无人发起）</td></tr>
+      <tr><td>每次对话从零开始</td><td>持续积累对这家公司的记忆，上下文足够 → 不需要详尽 prompt，沟通自然</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">六大能力模块</h2>
+  <ul>
+    <li><strong>数据处理</strong>：从 Stripe / PostHog / Google Ads / HubSpot 拉数，交叉引用 → 带图表的报告</li>
+    <li><strong>自动化</strong>：观察团队工作模式，主动建议自动化（晨间收入简报、周度审计、异常告警）</li>
+    <li><strong>任务调度</strong>：跑定期工作流（日报、周度竞品分析、月度评审）</li>
+    <li><strong>研究</strong>：网络搜索、浏览网页、读文档、多源交叉引用</li>
+    <li><strong>应用开发</strong>：构建带数据库 + 认证的实时仪表板与内部工具</li>
+    <li><strong>工程</strong>：读代码库、建分支、写代码、提 PR、跑测试</li>
+  </ul>
+
+  <h2 class="sec">技术架构：差异化的根</h2>
+  <div class="diagram">用户在 Slack/Teams @Viktor，自然语言说目标
+        │
+        ▼
+ ┌─────────────────────────────────────────┐
+ │  云端沙箱（Viktor 自己的一台云电脑）       │
+ │   · 写代码并实际运行                       │
+ │   · 浏览器自动化（填表单/导航/截图）       │
+ │   · OAuth 一键连 3,000+ 工具，执行时注入凭证 │
+ │   · 持久记忆：跨系统连点成线，记住公司知识   │
+ └─────────────────────────────────────────┘
+        │
+        ▼
+ 真实交付物：PDF / Excel / PPT / 部署好的 Web App / 代码 commit  →  回到对话</div>
+  <p>区别于「调 API 拼装」型 agent 的关键，是 Viktor 在云里<strong>有自己的计算环境、会写并运行代码</strong>——这让它的能力上限是「一个会编程的远程同事」，而非「一个能调几十个 API 的脚本」。</p>
+
+  <h2 class="sec">护城河四问</h2>
+  <table>
+    <thead><tr><th style="width:30%">护城河来源</th><th>强度评估</th></tr></thead>
+    <tbody>
+      <tr><td>① 集成广度（3,000+ 工具）</td><td><span class="tag">中</span> 可被追赶（Zapier 7,000+），广度本身非壁垒，但「广度 × 跨系统执行 × 团队记忆」的组合较难复制</td></tr>
+      <tr><td>② 公司记忆 / 数据飞轮</td><td><span class="tag">中高</span> 用得越久越懂这家公司，迁移成本上升——这是最可能长出的壁垒</td></tr>
+      <tr><td>③ 工程执行深度（写代码/沙箱）</td><td><span class="tag">中</span> 技术领先窗口，但通用大模型厂商（Anthropic Cowork / OpenAI）正快速逼近</td></tr>
+      <tr><td>④ 增长方法论（Trading Book）</td><td><span class="tag">高</span> 最被低估的软性资产，见第 6 章——团队能力本身是 Alpha</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============ CH5 ============ -->
+<div class="chapter" data-name="05 商业模式">
+  <div class="chapter-header">
+    <span class="chapter-number">CHAPTER 05</span>
+    <h1 class="chapter-title">商业模式与单位经济</h1>
+    <p class="chapter-lead">Prosumer 的获客速度，Enterprise 的合同体量——靠 PLG 启动、SLG 收钱、按用量计费三件套拼出来。</p>
+  </div>
+
+  <h2 class="sec">定价结构</h2>
+  <table>
+    <thead><tr><th style="width:28%">层级</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td>免费起步</td><td>送 $100 额度，无需信用卡 / 销售电话</td></tr>
+      <tr><td>Starter</td><td>$50 / 工作区 / 月起，含 Slack-native agent、持久上下文、工具执行、定时任务、草稿/产出物</td></tr>
+      <tr><td>计费模式</td><td>早期<strong>按用量计费</strong>（用多少付多少），增长与用量强挂钩</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec">GTM：PLG 启动 + SLG 收钱</h2>
+  <div class="diagram">个人注册（需公司邮箱，并证明公司管理层/CEO）
+        │  PLG：零门槛先用起来
+        ▼
+ CEO / 管理层自己用爽
+        │  关键转折点
+        ▼
+ 他主动把整个团队带进来
+        │  SLG：自下而上的内部扩张
+        ▼
+ 进入付费（合同体量是 Enterprise 级，却绕开了传统采购长流程）</div>
+
+  <h2 class="sec">单位经济信号</h2>
+  <div class="stats">
+    <div class="stat-card"><div class="num">$20k/月</div><div class="label">一家 5 人小机构的月付（同期 ChatGPT 团队版按席位只收几百美金）</div></div>
+    <div class="stat-card"><div class="num">~1 → 10x</div><div class="label">LTV/CAC：换品牌推同一台增长机器后的跃升</div></div>
+    <div class="stat-card"><div class="num">$50/月起</div><div class="label">入门门槛，向上按用量无封顶</div></div>
+  </div>
+  <div class="callout warn">
+    <div class="callout-title">单位经济的一体两面</div>
+    按用量计费让「价值大 = 付费多」自然成立（5 人付 $20k 即明证），但同样意味着<strong>企业侧成本不可预测、易超支</strong>——这是与 Zapier（可预测月费）相比的结构性短板，也是续费谈判的潜在摩擦点。
+  </div>
+</div>
+
+<!-- ============ CH6 ============ -->
+<div class="chapter" data-name="06 增长引擎">
+  <div class="chapter-header">
+    <span class="chapter-number">CHAPTER 06</span>
+    <h1 class="chapter-title">增长引擎：Marketing as a Trading Book</h1>
+    <p class="chapter-lead">Viktor 最被低估的资产，是把整个营销当一本量化交易账本来跑的方法论——这套能力本身就是 Alpha。</p>
+  </div>
+
+  <div class="pull-quote">渠道是策略，预算是仓位，渠道负责人是交易员。<br/>核心工作只有一件：把资本配到边际回报最高的策略上，从衰减的策略里撤出来。</div>
+
+  <h2 class="sec">五条反直觉推论</h2>
+  <ol>
+    <li><strong>平均 ROI 是虚荣指标，要看边际 ROI</strong>。持续加仓 → 边际成本升、边际效果降（交易里的 Slippage 滑点）。多数公司停在平均值上自我感觉良好，等渠道开始衰减还没发现。</li>
+    <li><strong>最高回报的渠道往往 Capacity 最小</strong>。能持续 10 倍回报的策略早被套利掉了；真高 ROI 藏在长尾、容量受限（精准 KOL、创始人亲自回帖带来 200 个 Demo）。用 HFT 类比：三人小作坊跑小众策略能让百亿大基金眼红，因为体量小不砸坏价格。</li>
+    <li><strong>真技能是轮换，不是 All In</strong>。同时养一批小而高回报的机会，哪个衰减就把预算转走。</li>
+    <li><strong>拒绝跑 Performance Marketing「不是品味是懒」</strong>。回本周期 5 个月就意味着之后净赚且可反复投——明知有钱赚却不去拿。Performance 应是稳定中坚仓位。</li>
+    <li><strong>招人看 Alpha 不看 Beta</strong>。Beta = 产品自带分发带来的增长（Zoom：每封会议邀请都是免费 Demo）；Alpha = 团队硬抠出来的增长（Monday：红海无自带分发，自研 BI「Big Brain」、用现金回收周期而非 LTV/CAC、逆周期加码买便宜流量）。<strong>该招 Monday 出来的人，不是 Zoom 的</strong>，哪怕后者数字更好看。</li>
+  </ol>
+
+  <div class="callout">
+    <div class="callout-title">衍生：岗位也按交易逻辑拆</div>
+    「Influencer 大神」其实是<strong>两份工作</strong>——运营执行（sourcing/合同/排期/追踪）vs 创意策略（写 brief/定叙事），几乎不在同一人身上，合并招岗必有一条腿短。媒介采购本质是交易（拍卖/清算价/量大效果衰减），Viktor 认真考虑过请 <strong>Jane Street 的量化分析师</strong>来跑这本账。对标对象：营销界的 Jane Street —— Monday.com / Canva / Notion。
+  </div>
+
+  <h2 class="sec">当前渠道组合（2026-06 快照）</h2>
+  <ul>
+    <li><strong>口碑 / 转介绍</strong>：收益最高，但最难规模化；「创作者计划」数据好到团队反复核实是不是测错了。</li>
+    <li><strong>Performance Marketing</strong>：稳定中坚仓位，数据符合预期。</li>
+    <li><strong>KOL</strong>：在 X 上踩过坑——曝光很大但叙事跑偏伤了品牌；正在调整应对叙事风险的方式。</li>
+  </ul>
+</div>
+
+<!-- ============ CH7 ============ -->
+<div class="chapter" data-name="07 竞争格局">
+  <div class="chapter-header">
+    <span class="chapter-number">CHAPTER 07</span>
+    <h1 class="chapter-title">竞争格局与卡位</h1>
+    <p class="chapter-lead">赛道正在变拥挤：搜索型、个人助手型、自主 agent 型、平台原生型四股力量同时逼近。</p>
+  </div>
+
+  <h2 class="sec">竞品矩阵</h2>
+  <table>
+    <thead><tr><th style="width:18%">玩家</th><th style="width:22%">定位</th><th style="width:18%">目标用户</th><th>与 Viktor 的关键差异</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Viktor</strong></td><td>Slack/Teams 原生执行型 coworker</td><td>团队 / 企业</td><td>基准——团队优先 + 云端沙箱执行 + 3,000+ 工具 + 公司记忆</td></tr>
+      <tr><td>Glean</td><td>企业知识检索</td><td>大型企业</td><td>只搜不做——给统一搜索层，但不执行工作流</td></tr>
+      <tr><td>Lindy</td><td>邮件/会议自动化</td><td>个人 / 小团队</td><td>个人优先、不依赖 Slack；SOC2/HIPAA 已认证；结构化任务强</td></tr>
+      <tr><td>Manus</td><td>自主浏览器 agent</td><td>个人跨日任务</td><td>靠浏览器操作补集成；跨日持久但非团队协作</td></tr>
+      <tr><td>Devin</td><td>自主软件工程师</td><td>工程团队</td><td>垂直在 coding；Viktor 是泛职能</td></tr>
+      <tr><td>Claude Cowork</td><td>文档密集知识工作</td><td>知识工作者</td><td>1M context + 电脑操作，无需 Slack；反应式而非主动</td></tr>
+      <tr><td>Microsoft Copilot</td><td>Office/Teams 原生助手</td><td>M365 企业</td><td>平台自营、分发碾压，但执行深度与跨第三方系统弱</td></tr>
+      <tr><td>Zapier (AI)</td><td>规则化自动化</td><td>要成本可控的团队</td><td>7,000+ 集成、声明式、定价可预测；但非自然语言「雇员」</td></tr>
+      <tr><td>Slack AI</td><td>Slack 原生 AI</td><td>现有 Slack 用户</td><td>仅限 Slack 内内容，无外部工具连接</td></tr>
+      <tr><td>呼波特 / 11x</td><td>数字员工（国内/海外）</td><td>垂直业务团队</td><td>呼波特跨系统操作最强但偏外呼/垂类；11x 偏 SDR 场景</td></tr>
+    </tbody>
+  </table>
+  <div class="callout info">
+    <div class="callout-title">竞品数据来源校准</div>
+    上表综合 Fortune、Accel、TechFundingNews 与第三方评测；其中 Vellum 的「alternatives」评测为其自家软文（给自己打满分），仅取其客观对比维度、不取评分。
+  </div>
+
+  <h2 class="sec">四象限卡位</h2>
+  <div class="diagram">                  执行型（会动手干活）
+                        ▲
+         Devin ●        │        ● Viktor   ● Manus
+       (coding 垂直)    │     (团队·泛职能·原生)
+                        │
+  个人 ───────────────┼─────────────── 团队/企业
+                        │
+        Lindy ●         │        ● Glean   ● Slack AI
+      (个人自动化)      │      (搜索/检索·不执行)
+                        ▼
+                  检索型（只查不做）
+
+Viktor 卡在「团队 × 执行」右上象限，目前同象限最锋利；
+威胁来自 Microsoft Copilot（平台分发）与 Claude/OpenAI（模型厂商下沉）的右上方向挤压。</div>
+</div>
+
+<!-- ============ CH8 ============ -->
+<div class="chapter" data-name="08 风险">
+  <div class="chapter-header">
+    <span class="chapter-number">CHAPTER 08</span>
+    <h1 class="chapter-title">风险与未解问题</h1>
+    <p class="chapter-lead">尽调红旗清单——投资/对标前必须打勾核实的项。</p>
+  </div>
+
+  <table>
+    <thead><tr><th style="width:30%">风险</th><th>说明与待核实点</th></tr></thead>
+    <tbody>
+      <tr><td>平台依赖</td><td>命脉绑定 Slack / Teams 的政策与分发。平台收紧 API、提高分成、或自营同类（Slack AI / Copilot 已在做）即构成生存级风险。</td></tr>
+      <tr><td>模型厂商降维</td><td>Anthropic Claude Cowork、OpenAI 等可直接做 Slack-native 执行体；通用 coworker 把「打电话/写代码/连工具」都当内建能力，挤压独立玩家。</td></tr>
+      <tr><td>安全与凭证</td><td>执行时注入凭证、云端存储——企业安全/合规审查是 SLG 放量的门槛；竞品（隔离进程存凭证）在此点上攻击 Viktor。</td></tr>
+      <tr><td>计费超支</td><td>按用量计费易在企业侧失控，触发预算反弹与降级，影响净留存（NRR）。</td></tr>
+      <tr><td>增长可持续性</td><td>最高回报的口碑/转介绍「最难规模化」；一旦长尾渠道容量见顶，增速能否维持存疑。</td></tr>
+      <tr><td>数据透明度</td><td>$15M 是 run-rate（年化跑率）非确认年收入；post-money 估值、毛利率、留存、账期均未披露——尽调留白大。</td></tr>
+      <tr><td>事实口径冲突</td><td>总部 Warsaw vs Rotterdam 报道不一；「AI 应用最大 A 轮」与「波兰史上最大 A 轮」口径并存——引用时需注明。</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ============ CH9 ============ -->
+<div class="chapter" data-name="09 创业者启发">
+  <div class="chapter-header">
+    <span class="chapter-number">CHAPTER 09</span>
+    <h1 class="chapter-title">对垂直场景 Agent 创业者的启发</h1>
+    <p class="chapter-lead">把 Viktor 的产品定位 / GTM / 增长框架，抽象成对垂直行业 Agent（尤其 Voice / 外呼方向）创业者的可迁移结论。</p>
+  </div>
+
+  <h2 class="sec">可直接借的 5 点</h2>
+  <ol>
+    <li><strong>定位语：Not a tool, a hire</strong>。把对外叙事从「帮你写话术 / 给建议」上抬到「帮你把这件事直接干完」——卖的是一个 hire，不是一个 tool。这是「AI 员工」类产品共同的叙事高地。</li>
+    <li><strong>Team-Focused 是关键选择</strong>。多数 to-B 场景天然是公司/团队主体，把产品定位从「个人/员工工具」上抬到「公司的一个 AI 员工」，更贴近 Accel 所说的 AI 第三波。</li>
+    <li><strong>GTM：PLG 启动 + SLG 收钱 + 按用量计费</strong>。让买方零门槛先跑通一批真实任务、见到结果再付费——比一上来按席位收费更贴合「先见效果」的产品形态。</li>
+    <li><strong>Iterate not Pivot</strong>。方向不变、版本接版本地跑，前面「看似没爆」的版本沉淀下来的基础设施（链路 / 数据 / 渠道 / 评测），就是下一个版本爆发时的 Alpha——增长曲线的「突然」往往是复利的兑现。</li>
+    <li><strong>Marketing 当 Trading Book 跑</strong>（对个人 Build in Public 同样成立）：哪个渠道边际回报高就加仓，衰减就轮换；别迷信单篇爆款的平均数据。详见第 6 章。</li>
+  </ol>
+
+  <div class="callout warn">
+    <div class="callout-title">⚠️ 一个降维竞争预警（对垂直 Voice / 外呼 Agent）</div>
+    Accel 公布的 Viktor 能力清单里明确含 <strong>“call customers（致电客户）”</strong>——在一个连了 3,000+ 工具的通用 coworker 里，「打电话」只是众多 tool 之一。这对<strong>纯电话 / 单点外呼 Agent</strong> 是结构性预警：当通用 coworker 把外呼当顺手能力，单点产品的护城河必须落在<strong>垂直深度</strong>（行业话术 know-how / 声音拟真 / 信息抽取质量 / 合规 / 与行业流程系统的深度打通），而非「能打电话」本身。<br/><br/>反向看也是机会：把某个垂直外呼场景做到通用 coworker 远做不到的深度，就能在通用平台之外立住——甚至成为通用 coworker 生态里那个被调用的「专家 tool」。
+  </div>
+
+  <h2 class="sec">为什么 Viktor 值得做成一个 case</h2>
+  <p>它罕见地把三件事同时讲清楚了：<strong>产品形态</strong>（Slack-native 执行型 coworker）、<strong>商业模式</strong>（PLG→SLG 按量）、<strong>增长方法论</strong>（Marketing as Trading Book）。尤其用<strong>量化交易（边际 ROI / Capacity / Alpha vs Beta / Jane Street）类比 Marketing</strong> 的视角，是当下 AI 产品讨论里少见被讲透的角度——值得任何做 AI 产品的 PM / 创业者收进工具箱。</p>
+
+  <div class="report-end">
+    — 本备忘录基于公开资料整理，$15M 为年化跑率（run-rate）、估值未披露，判断部分为分析观点而非投资建议 —<br/>
+    Sources: Fortune · Accel · EU-Startups · TechFundingNews · viktor.com · 我思锅我在（转随机小分队）
+  </div>
+</div>
+
+</body>
+</html>
