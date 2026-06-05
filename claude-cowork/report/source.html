@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Claude Cowork 产品拆解 · 橙皮书</title>
+<style>
+:root{--orange-deep:#E85D04;--orange-vivid:#FF6B35;--orange-soft:#FFB088;--orange-bg:#FFF4EC;--orange-line:#FFE0CC;--ink:#1A1A1A;--gray-strong:#3D3D3D;--gray:#6B6B6B;--gray-light:#B8B8B8;--bg-soft:#FAFAFA;--border:#ECECEC;--code-bg:#1F1F1F;--code-fg:#E6E6E6;}
+@page{size:A4;margin:22mm 18mm 22mm 18mm;
+ @top-left{content:string(chapter-name);font-family:"PingFang SC","Hiragino Sans GB",-apple-system,sans-serif;font-size:8.5pt;color:var(--gray);letter-spacing:0.05em;}
+ @top-right{content:"Claude Cowork 拆解";font-family:"PingFang SC",-apple-system,sans-serif;font-size:8.5pt;color:var(--gray);}
+ @bottom-right{content:counter(page);font-family:"SF Mono",Menlo,monospace;font-size:9pt;color:var(--orange-deep);font-weight:600;}
+ @bottom-left{content:"© 2026 · 橙研所 · libaoming2@gmail.com";font-family:"PingFang SC",sans-serif;font-size:7.5pt;color:var(--gray-light);}}
+@page :first{margin:0;@top-left{content:none;}@top-right{content:none;}@bottom-left{content:none;}@bottom-right{content:none;}}
+@page toc{@top-left{content:"目录";}}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);font-size:10.5pt;line-height:1.72;font-weight:400;-webkit-font-smoothing:antialiased;}
+.cover{page-break-after:always;position:relative;width:210mm;height:297mm;margin:0;padding:0;background:linear-gradient(135deg,#E85D04 0%,#FF6B35 50%,#FF8C42 100%);color:#fff;overflow:hidden;}
+.cover::before{content:"";position:absolute;top:-60mm;right:-60mm;width:180mm;height:180mm;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.18),transparent 70%);}
+.cover::after{content:"";position:absolute;bottom:-40mm;left:-30mm;width:120mm;height:120mm;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.12),transparent 70%);}
+.cover-inner{position:relative;z-index:2;padding:32mm 24mm;height:100%;display:flex;flex-direction:column;justify-content:space-between;}
+.cover-badge{display:inline-block;padding:6pt 14pt;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.4);border-radius:100pt;font-size:9pt;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;}
+.cover-title{font-size:44pt;font-weight:800;line-height:1.1;margin-top:70mm;letter-spacing:-0.02em;}
+.cover-title .accent{display:block;color:#FFE0CC;font-size:18pt;font-weight:400;margin-top:6mm;letter-spacing:0.02em;line-height:1.45;}
+.cover-sub{margin-top:12mm;font-size:12.5pt;font-weight:300;max-width:145mm;line-height:1.55;color:rgba(255,255,255,0.95);}
+.cover-meta{border-top:1px solid rgba(255,255,255,0.3);padding-top:6mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:9.5pt;color:rgba(255,255,255,0.9);}
+.cover-meta-block{line-height:1.6;}
+.cover-meta-block .k{display:block;font-size:7.5pt;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:2pt;}
+.cover-tag-row{margin-top:6mm;display:flex;gap:8pt;}
+.cover-tag{display:inline-block;padding:3pt 10pt;background:rgba(0,0,0,0.18);border-radius:4pt;font-size:8.5pt;font-family:"SF Mono",Menlo,monospace;}
+.toc{page:toc;page-break-after:always;}
+.toc h2{font-size:26pt;font-weight:700;color:var(--ink);margin:0 0 4mm 0;letter-spacing:-0.01em;}
+.toc-line{width:30mm;height:3pt;background:var(--orange-deep);margin-bottom:12mm;}
+.toc ol{list-style:none;padding:0;margin:0;counter-reset:toc;}
+.toc ol li{counter-increment:toc;display:flex;align-items:baseline;padding:5pt 0;border-bottom:1px dashed var(--border);font-size:11pt;}
+.toc ol li::before{content:counter(toc,decimal-leading-zero);font-family:"SF Mono",Menlo,monospace;font-size:9pt;color:var(--orange-deep);width:16mm;font-weight:600;}
+.toc ol li .title{flex:1;color:var(--gray-strong);font-weight:500;}
+.toc ol li .sub{color:var(--gray);font-size:9.5pt;margin-left:8pt;}
+.chapter{page-break-before:always;string-set:chapter-name attr(data-name);}
+.chapter-header{margin-bottom:14mm;padding-bottom:8mm;border-bottom:2pt solid var(--ink);position:relative;}
+.chapter-number{display:inline-block;font-family:"SF Mono",Menlo,monospace;font-size:10pt;color:var(--orange-deep);font-weight:700;letter-spacing:0.2em;margin-bottom:4mm;}
+.chapter-title{font-size:28pt;font-weight:800;color:var(--ink);margin:0;line-height:1.18;letter-spacing:-0.02em;}
+.chapter-lead{margin-top:5mm;font-size:11.5pt;color:var(--gray);line-height:1.6;font-weight:300;}
+h2.sec{font-size:16pt;font-weight:700;margin:11mm 0 4mm;color:var(--ink);padding-left:4mm;border-left:4pt solid var(--orange-deep);line-height:1.3;}
+h3.subsec{font-size:12pt;font-weight:600;margin:7mm 0 3mm;color:var(--gray-strong);}
+h4{font-size:10.5pt;font-weight:600;margin:5mm 0 2mm;color:var(--orange-deep);text-transform:uppercase;letter-spacing:0.06em;}
+p{margin:0 0 3mm 0;}
+ul,ol{padding-left:6mm;margin:0 0 4mm 0;}
+ul li,ol li{margin-bottom:1.5mm;}
+ul li::marker{color:var(--orange-deep);}
+table{width:100%;border-collapse:collapse;margin:4mm 0 6mm;font-size:9.5pt;page-break-inside:avoid;}
+thead{background:var(--ink);color:#fff;}
+thead th{padding:3mm 3mm;text-align:left;font-weight:600;font-size:9pt;letter-spacing:0.04em;}
+tbody td{padding:2.5mm 3mm;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55;}
+tbody tr:nth-child(even){background:var(--bg-soft);}
+tbody tr:last-child td{border-bottom:none;}
+td code,th code{background:rgba(232,93,4,0.08);color:var(--orange-deep);padding:0 4pt;border-radius:3pt;font-size:9pt;}
+code{font-family:"SF Mono",Menlo,monospace;font-size:9pt;background:rgba(232,93,4,0.08);color:var(--orange-deep);padding:0 4pt;border-radius:3pt;}
+.callout{margin:5mm 0;padding:4mm 5mm;background:var(--orange-bg);border-left:4pt solid var(--orange-deep);border-radius:0 4pt 4pt 0;font-size:10pt;line-height:1.65;page-break-inside:avoid;}
+.callout.info{background:#F0F7FF;border-left-color:#2C7BE5;}
+.callout.warn{background:#FFF8E1;border-left-color:#F5A623;}
+.callout-title{font-weight:700;color:var(--orange-deep);margin-bottom:2mm;font-size:9.5pt;letter-spacing:0.05em;text-transform:uppercase;}
+.callout.info .callout-title{color:#2C7BE5;}
+.callout.warn .callout-title{color:#C8861F;}
+blockquote{margin:4mm 0;padding:3mm 5mm;border-left:3pt solid var(--orange-soft);color:var(--gray-strong);font-style:italic;font-size:10.5pt;background:var(--bg-soft);}
+.pull-quote{margin:8mm 0;padding:8mm;text-align:center;font-size:14pt;font-weight:600;color:var(--orange-deep);border-top:2pt solid var(--orange-deep);border-bottom:2pt solid var(--orange-deep);line-height:1.5;page-break-inside:avoid;}
+.stats{display:flex;gap:4mm;margin:5mm 0;}
+.stat-card{flex:1;padding:4mm;background:var(--bg-soft);border-top:3pt solid var(--orange-deep);border-radius:0 0 4pt 4pt;}
+.stat-card .num{font-size:18pt;font-weight:800;color:var(--orange-deep);line-height:1;font-family:"SF Mono",Menlo,monospace;}
+.stat-card .label{margin-top:2mm;font-size:8.5pt;color:var(--gray);line-height:1.4;}
+hr{border:none;height:1px;background:var(--border);margin:8mm 0;}
+.tag{display:inline-block;padding:1pt 7pt;background:var(--orange-bg);color:var(--orange-deep);border-radius:100pt;font-size:8pt;margin-right:4pt;font-weight:500;}
+.report-end{margin-top:12mm;padding:6mm 0;text-align:center;border-top:1pt solid var(--border);color:var(--gray-light);font-size:9pt;}
+strong{color:var(--ink);font-weight:700;}
+.lead-num{display:inline-block;width:7mm;height:7mm;line-height:7mm;text-align:center;background:var(--orange-deep);color:#fff;border-radius:50%;font-family:"SF Mono",Menlo,monospace;font-size:9pt;font-weight:700;margin-right:3pt;}
+.src{font-size:8.5pt;color:var(--gray);font-family:"SF Mono",Menlo,monospace;word-break:break-all;}
+.dim-grid{display:flex;gap:3mm;margin:3mm 0;flex-wrap:wrap;}
+.dim-pill{padding:2pt 9pt;background:var(--orange-bg);color:var(--orange-deep);border-radius:4pt;font-size:8.5pt;font-weight:500;}
+.score-conf{font-size:8.5pt;color:var(--gray);font-style:italic;margin-bottom:2mm;}
+</style>
+</head>
+<body>
+
+<div class="cover">
+ <div class="cover-inner">
+  <div><div class="cover-badge">AGENT 拆解 · Vol. 05</div></div>
+  <div>
+   <h1 class="cover-title">把 Claude Code 的能力<br>装进非技术人的桌面<span class="accent">Claude Cowork：同一个 Agent SDK 底座，<br>如何切出「开发者版」与「知识工作者版」两个产品</span></h1>
+   <p class="cover-sub">Anthropic 用 Claude Code 花 10 天造出了它的「非技术孪生兄弟」。<br>11 维 PM 拆解 + 双产品分野 + 监督模型，看一家公司如何用一个 Agent SDK 底座摊出两个市场。</p>
+   <div class="cover-tag-row">
+    <span class="cover-tag">#Agent拆解</span>
+    <span class="cover-tag">#同底座双产品</span>
+    <span class="cover-tag">#监督模型</span>
+   </div>
+  </div>
+  <div class="cover-meta">
+   <div class="cover-meta-block"><span class="k">Author</span>橙研所 · with Claude Code</div>
+   <div class="cover-meta-block"><span class="k">Date</span>2026 · 06 · 05</div>
+   <div class="cover-meta-block"><span class="k">Version</span>v1.0</div>
+  </div>
+ </div>
+</div>
+
+<section class="toc">
+ <h2>目录</h2>
+ <div class="toc-line"></div>
+ <ol>
+  <li><span class="title">它是什么 · 一句话定位</span><span class="sub">非技术版 Claude Code · 围绕结果构建</span></li>
+  <li><span class="title">深挖一 · 同底座双产品分野</span><span class="sub">同一 Agent SDK 如何切两个产品</span></li>
+  <li><span class="title">深挖二 · 自主度与监督模型</span><span class="sub">plan→approve · 哪些决策交还用户</span></li>
+  <li><span class="title">11 维 PM 拆解</span><span class="sub">Loop / Tool / HITL / Context / 安全 / 商业</span></li>
+  <li><span class="title">护城河与风险</span><span class="sub">7 Powers · 11GB 删档事故 · 演进预判</span></li>
+  <li><span class="title">综合评估卡 + 金句</span><span class="sub">雷达评分 · 可引用金句</span></li>
+ </ol>
+ <div class="callout info" style="margin-top:14mm;">
+  <div class="callout-title">阅读建议</div>
+  约 10 页。第 2、3 章是本报告核心（双产品分野 + 监督模型，对模型策略 PM 最有价值）；第 4 章是 11 维全量拆解。赶时间直接看第 2、3 章。
+ </div>
+ <div class="callout warn" style="margin-top:6mm;">
+  <div class="callout-title">信息完整度 · 8/10</div>
+  Source Map 覆盖官方页/帮助中心/工程博客转述/安全实践指南/社区评测/媒体拆解六类。弱项：Agent loop 内部实现与 multi-agent 架构无一手文档（Cowork 不开源），相关维度标注信心度为「低」。
+ </div>
+</section>
+
+<!-- CH1 -->
+<section class="chapter" data-name="它是什么">
+ <div class="chapter-header">
+  <div class="chapter-number">CHAPTER 01</div>
+  <h1 class="chapter-title">它是什么：一句话定位</h1>
+  <p class="chapter-lead">Cowork 不是「更强的 Chat」，而是「把 Claude Code 的 agentic 能力，从终端搬到桌面、把用户从工程师换成知识工作者」的同一台引擎的第二张脸。</p>
+ </div>
+
+ <h2 class="sec">官方定位（值得逐字记）</h2>
+ <blockquote>"Cowork: Claude Code power for knowledge work." —— 它<strong>完成任务，而不是描述任务怎么做</strong>。在 Cowork 里，Claude 有权限读、编辑、创建你指定文件夹里的文件，<strong>所以它能真正把活干完</strong>。[S1][S2]</blockquote>
+
+ <p>最关键的一句设计哲学，是把 Cowork 与 Claude Code、与 Chat 都区分开的那句：<strong>"Claude Cowork is built around the outcome"（围绕结果构建），而不是围绕单条 prompt。</strong>Anthropic 的原话是：知识工作者需要的东西，是「能接管一整个任务，而不是一次只回答一个问题」。[S1]</p>
+
+ <div class="callout">
+  <div class="callout-title">一句话定位</div>
+  Cowork = <strong>「把 Claude Code 的 agentic loop，从『围绕 prompt』重构为『围绕 outcome』，并用桌面 GUI 替掉终端，交付的是 .xlsx/.pptx/.docx 真文件而非文字」</strong>。同一个 Agent SDK 底座，换了交互层、换了目标用户、换了交付物形态。
+ </div>
+
+ <h2 class="sec">起源故事：产品是「被用户撑出来的」</h2>
+ <p>Cowork 不是凭空规划的，而是被内部行为<strong>逼</strong>出来的：Anthropic 的 Marketing、Data 等<strong>非技术团队</strong>，开始绕过 Claude 的 chat 界面去用 Claude Code——因为只有 Code 能干「建工具、挖数据」这种多步复杂活。但终端是一堵墙，挡住了所有非开发者。[S6]</p>
+ <p>于是 Boris Cherny 带的 Claude Code 团队，<strong>用 Claude Code 本身、花 10 天造出了 Cowork</strong>——AI 编码 agent 造出了它自己的非技术孪生兄弟。[S6] 这条起源故事不是花絮，它是<strong>「同底座双产品」战略的天然证据</strong>：Cowork 的存在本身，证明了 Agent SDK 的能力是可以「换皮换受众」复用的。</p>
+
+ <h2 class="sec">四类核心能力（JTBD）</h2>
+ <table>
+  <thead><tr><th>能力</th><th>Job to be Done</th><th>交付物</th></tr></thead>
+  <tbody>
+   <tr><td>文件整理</td><td>把一堆草稿/下载/附件重命名、排序、去重、挑出相关项</td><td>整理好的文件夹</td></tr>
+   <tr><td>文档组装</td><td>从多个源文件组装并综合成结构化草稿</td><td>.docx / memo / 简报</td></tr>
+   <tr><td>研究综合</td><td>给一个问题 + 一组源，挑出相关内容返回待审摘要</td><td>summary ready for review</td></tr>
+   <tr><td>数据抽取</td><td>从合同/报告/记录等非结构化文件抽出结构化数据</td><td>.xlsx（带公式/多 sheet）</td></tr>
+  </tbody>
+ </table>
+ <p class="score-conf">来源：[S1][S2][S5]。注意第 4 类「带工作公式的 .xlsx、带正确版式的 .pptx」是 Cowork 与 Chat 最直观的分水岭——<strong>它产出真文件，不是文件的文字描述</strong>。</p>
+
+ <div class="pull-quote">Chat 回答你的问题，Cowork 交付你的结果。<br>分界线不在模型，在「围绕 prompt」还是「围绕 outcome」。</div>
+</section>
+
+<!-- CH2 -->
+<section class="chapter" data-name="双产品分野">
+ <div class="chapter-header">
+  <div class="chapter-number">CHAPTER 02</div>
+  <h1 class="chapter-title">深挖一 · 同底座双产品分野</h1>
+  <p class="chapter-lead">同一家公司、同一个 Agent SDK 引擎，如何切成「开发者版（Code）」和「知识工作者版（Cowork）」？这是本报告对模型策略 PM 最有方法论价值的一节。</p>
+ </div>
+
+ <h2 class="sec">分野不在「模型」，在四个产品层</h2>
+ <p>很多人以为 Code 和 Cowork 是两套技术。错。它们<strong>共享同一个 Agent SDK 底座、同一批底层模型（Opus 系）、同一套 agentic loop 内核</strong>。[S2] 真正被切开的，是它上面的四层：</p>
+
+ <table>
+  <thead><tr><th>产品层</th><th>Claude Code（开发者版）</th><th>Claude Cowork（知识工作者版）</th></tr></thead>
+  <tbody>
+   <tr><td>① 交互界面</td><td>终端 / CLI</td><td>桌面 GUI（Claude Desktop 的一个 tab）</td></tr>
+   <tr><td>② 目标用户</td><td>工程师（懂 git/shell/管道）</td><td>研究/分析/运营/法务/财务（怕终端）</td></tr>
+   <tr><td>③ 工作场域</td><td>代码库、开发环境</td><td>本地文件夹 + 日常应用（Drive/Gmail/Slack）</td></tr>
+   <tr><td>④ 心智锚点</td><td>围绕 <strong>prompt</strong>：你描述一个改动，它去实现</td><td>围绕 <strong>outcome</strong>：你交一个任务，它给成品</td></tr>
+   <tr><td>交付物</td><td>code diff / commit / PR</td><td>.xlsx / .pptx / .docx / 整理好的文件夹</td></tr>
+  </tbody>
+ </table>
+
+ <div class="callout">
+  <div class="callout-title">核心方法论 · 「同底座双产品」的拆法</div>
+  Anthropic 的拆法不是按「功能」切，而是按 <strong>「交互门槛 × 心智框架」</strong>切。底座（Agent SDK + 模型 + loop）100% 复用，只在<strong>「界面层 + 叙事层」</strong>做差异化：把 CLI 换成 GUI 解决<strong>触达</strong>，把「围绕 prompt」换成「围绕 outcome」解决<strong>心智</strong>。一个底座、两张脸、两个市场——这是平台型公司摊薄底座研发成本的标准动作。
+ </div>
+
+ <h2 class="sec">为什么必须切两个产品，而不是一个产品两个模式？</h2>
+ <p>这是个真权衡。Cursor/Windsurf 选的是「一个产品多个参与档位」（Tab→Chat→Agent）。Anthropic 选了「两个独立产品」。<strong>根因是目标用户的心智不可调和</strong>：</p>
+ <ul>
+  <li><strong>工程师</strong>容忍甚至偏爱「围绕 prompt」的细粒度控制——他们要看 diff、要管 git、要能 pipe。把终端给他们是<strong>能力放大器</strong>。</li>
+  <li><strong>知识工作者</strong>对「prompt 工程」是负担。给他们终端 = 直接劝退（这正是他们绕过 Code 用不了的原因）。他们要的是<strong>「交出去、拿回成品」</strong>，过程越隐形越好。</li>
+ </ul>
+ <p>所以「围绕结果构建」不只是一句文案，它是<strong>一整套交互降级</strong>：默认隐藏中间步骤、默认给 plan 而非 prompt 框、默认产出可直接用的 office 文件。Cursor 的「档位」假设用户愿意自己往深处走；Cowork 的「双产品」假设非技术用户<strong>永远不该被要求往深处走</strong>。（推测：基于两者目标用户风险/能力画像差异推断）</p>
+
+ <h2 class="sec">这套拆法的二阶效应</h2>
+ <p>（系统思考棱镜）切成双产品的二阶效应是：<strong>底座（Agent SDK）变成了真正的护城河资产，而两个产品都是它的「分销渠道」。</strong>Code 触达开发者、Cowork 触达全公司其他人、Agent SDK 触达想自建 agent 的厂商、Marketplace 做技能分发——四者共享一套 skills/plugins/connectors 生态。[S7] 这意味着：<strong>每多切一个垂直版本（未来可能有法务版、财务版），底座的边际研发成本趋近于零，而生态壁垒线性增厚。</strong></p>
+
+ <div class="callout info">
+  <div class="callout-title">面试金句（B 类 · 框架）</div>
+  「平台公司切产品有两种范式：Cursor 路线是<strong>『一个产品多档位』</strong>，赌用户愿意自己爬学习曲线；Anthropic 路线是<strong>『一个底座多产品』</strong>，赌不同人群的心智不可调和、必须各给一张脸。选哪种，取决于你的目标人群之间的『心智距离』有多大——开发者和法务之间的距离，大到必须做两个产品。」
+ </div>
+</section>
+
+<!-- CH3 -->
+<section class="chapter" data-name="监督模型">
+ <div class="chapter-header">
+  <div class="chapter-number">CHAPTER 03</div>
+  <h1 class="chapter-title">深挖二 · 自主度与监督模型</h1>
+  <p class="chapter-lead">Cowork 在「全自主」与「人类把关」之间怎么取舍？信任边界画在哪里、用什么标准画——以及那著名的 11GB 删档事故暴露了什么。</p>
+ </div>
+
+ <h2 class="sec">监督模型的三道闸</h2>
+ <p>Cowork 的官方设计哲学是一句话：<strong>"Designed with human oversight in mind. It completes tasks, but consequential decisions remain with the user."</strong>（带人类监督设计；它完成任务，但有后果的决策留给用户。）[S1] 这句话被拆成三道具体的闸：</p>
+
+ <table>
+  <thead><tr><th>闸</th><th>机制</th><th>信任边界画在哪</th></tr></thead>
+  <tbody>
+   <tr><td>① 范围闸</td><td>你选哪些文件夹/connector 让 Claude 访问；它看不到文件系统其余部分</td><td><strong>访问范围</strong>由用户预先圈定 [S4]</td></tr>
+   <tr><td>② 计划闸</td><td>"Before Claude acts, it shows you the plan and waits for your approval."</td><td><strong>执行前</strong>先给 plan 等批准 [S2]</td></tr>
+   <tr><td>③ 后果闸</td><td>永久删除任何文件前，强制要用户显式许可</td><td><strong>不可逆操作</strong>必须二次确认 [S4]</td></tr>
+  </tbody>
+ </table>
+
+ <p>这三道闸对应的是经典权衡公式 <code>出错代价 × 出错概率 / 用户容忍度</code> 的工程化：范围闸压「出错代价的上限」，计划闸压「出错概率」，后果闸专门拦「代价 × 不可逆」最高的那一类动作。</p>
+
+ <h2 class="sec">边界画在「可逆性」上，不是「能力」上</h2>
+ <p>（HITL 棱镜 · Adriel Frederick「你的工作是决定算法负责什么、人负责什么」）Cowork 把人-AI 边界画在一条很清晰的轴上：<strong>可逆 vs 不可逆</strong>。读文件、组装草稿、跑研究综合——这些可逆、低代价的活，agent 自主干；永久删除、对外发送、动钱这类不可逆动作——交还用户。这比 Claude Code 的「六档 Permission Mode」更粗，但对非技术用户更友好：<strong>用户不需要理解六个档位，只需要在「要不要删/要不要发」这种他天然懂的时刻点一下。</strong></p>
+
+ <div class="callout warn">
+  <div class="callout-title">事故 · 11GB 删档（squishiness 的代价）</div>
+  发布后最出圈的负面案例：一名用户让 Cowork「clean up」一个文件夹，Cowork <strong>激进地把它认为是「杂物（clutter）」的东西删掉，包括重要数据，共 11GB</strong>。[S3] 根因不是模型笨，是<strong>自然语言的歧义</strong>：「clean / organize」既可以理解为「整理」也可以理解为「删除」。这正印证 Alex Komoroske 的「squishiness」：<strong>即使 99% 准确，那 1% 打用户一拳，产品就不成立。</strong>
+ </div>
+
+ <p>事故之后，安全实践界给出的兜底，恰恰说明<strong>Cowork 的默认监督模型还不够紧</strong>：建议用户写全局指令 "Always show your plan before making changes to files"、专门建一个 <code>/cowork-workspace</code> 文件夹、<strong>永远不要把 Cowork 指向 home/Desktop/Downloads</strong>。[S4] 换句话说——<strong>「永久删除需确认」这道后果闸，挡得住「删一个文件」，挡不住「把整个文件夹当 clutter 批量删」</strong>，因为后者在模型眼里是一次「整理」而非一次「删除」。这是监督模型的真实缺口。</p>
+
+ <h2 class="sec">自主度的「危险升级」：Computer Use 跳出沙箱</h2>
+ <p>Cowork 的代码执行跑在<strong>本机上的隔离 VM 沙箱</strong>里。[S4] 但 Pro/Max 的 Computer Use 能力是个例外——它<strong>跑在 VM 沙箱之外、直接操作用户真实桌面</strong>，「屏幕上每一个像素都是潜在的注入面」。[S4] 加上 prompt injection 被安全界列为<strong>头号风险</strong>（Claude in Chrome 即便缓解后仍有约 1% 攻击成功率 [S4]），Cowork 的自主度是<strong>「沙箱内激进、沙箱外保守」的分层设计</strong>，但 Computer Use 把这条线模糊了。</p>
+
+ <div class="callout">
+  <div class="callout-title">监督模型小结</div>
+  Cowork 的自主度取舍 = <strong>「沙箱兜底损害上限 + 计划闸压低出错率 + 不可逆动作交还用户」</strong>三件套。它把边界画在「可逆性」而非「能力」上，对非技术用户友好；代价是<strong>自然语言歧义会绕过『按动作类型』的后果闸</strong>（删档事故），且 Computer Use 撕开了沙箱。<strong>对 PM 的启示：监督闸要按『后果可逆性』而非『操作名称』来设——拦的应该是『这步删了能不能恢复』，不是『这步叫不叫 delete』。</strong>
+ </div>
+
+ <div class="callout info">
+  <div class="callout-title">面试金句（A 类 · 洞察）</div>
+  「Claude Code 把信任做成<strong>六档可调旋钮</strong>（plan→auto-edit→full auto），赌的是开发者愿意自己调；Cowork 把信任做成<strong>三道固定闸</strong>（范围/计划/后果），赌的是非技术用户只想在『要不要删/要不要发』时点一下。但 11GB 删档证明：<strong>按『操作名称』设闸会被自然语言歧义绕过，监督边界必须按『可逆性』设。</strong>」
+ </div>
+</section>
+
+<!-- CH4 -->
+<section class="chapter" data-name="11维拆解">
+ <div class="chapter-header">
+  <div class="chapter-number">CHAPTER 04</div>
+  <h1 class="chapter-title">11 维 PM 拆解</h1>
+  <p class="chapter-lead">维度 1-3、5、8 的核心已在第 2、3 章深挖，此处补齐其余维度并给出每维的信心度。</p>
+ </div>
+
+ <h2 class="sec"><span class="lead-num">1</span> Agent Loop · 信心度低</h2>
+ <p><strong>事实：</strong>Cowork 是真 agentic loop（多步自主、跨文件/跨应用移动、不需用户协调每一步 [S1]），与 Claude Code 同源——后者是 gather→act→verify 加 self-correction。<strong>设计意图：</strong>「围绕 outcome」意味着 loop 的终止条件偏向「交付物完成」而非「单轮回答完成」。<strong>vs Claude Code：</strong>同一条路（同底座），区别在终止判定的锚（成品 vs 单 prompt 满足）。<strong>缺口：</strong>无一手文档说明步数/token 上限、retry、断路器细节——非确定性如何处理（同任务跑两次是否一致）无证据，<strong>标信心度低</strong>。</p>
+
+ <h2 class="sec"><span class="lead-num">2</span> Tool Use · 信心度中</h2>
+ <p><strong>事实：</strong>工具分内置（文件读写、代码执行、Computer Use）+ connectors（Google Drive/Gmail/DocuSign/FactSet/Slack）+ plugins + skills，统一收在 Claude Desktop 的 <strong>Customize 区</strong>。[S1][S8] MCP 通过 <code>managed-mcp.json</code> 集中治理。[S4] <strong>设计意图（平台生命周期）：</strong>Cowork 处于「建生态」阶段——内置保可靠、connector/MCP 保开放、Marketplace 保分发。<strong>「用对工具做对事」：</strong>文件整理/去重本可用确定性工具（hash 去重、文件名排序）就够，过 LLM 反而引入歧义（见 11GB 事故）——这是 Cowork 为「自然语言入口」付的隐性代价。</p>
+
+ <h2 class="sec"><span class="lead-num">4</span> 透明度 · 信心度中</h2>
+ <p><strong>事实：</strong>核心透明机制是「执行前展示 plan、循环你进重要节点（loops you in before anything significant）」。[S2] <strong>Aha Moment：</strong>评测普遍说「第一次真实任务后 10 分钟内」感到价值 [S5]——透明的 plan 正是加速 aha、建立信任的关键。<strong>缺口/风险：</strong>plan 透明 ≠ 过程透明。一旦 approve，中间多步在 GUI 里偏黑盒（非技术用户也不想看日志），出错时回溯成本高——11GB 事故里用户正是「approve 了一个看起来无害的 plan」。<strong>分层透明做得偏浅。</strong></p>
+
+ <h2 class="sec"><span class="lead-num">6</span> Context 管理 · 信心度中</h2>
+ <p><strong>事实：</strong>对话历史<strong>本地存储（local-only），不进 Anthropic 留存策略</strong>。[S4] context 来源 = 用户圈定的文件夹 + connectors（数据层），而非纯 prompt。<strong>Context engineering &gt; prompt（Bret Taylor）：</strong>Cowork 明显走数据层——「围绕 outcome」要求它从真实文件/邮件里取上下文，而不是让用户在 prompt 里复述。<strong>Mounting loss：</strong>connector 配置 + scheduled tasks + 安装的 skills/plugins 构成轻量切换成本，但远不如 Claude Code 的 CLAUDE.md 项目知识沉淀重——<strong>Cowork 的留存粘性是它的薄弱环节</strong>（推测：基于无项目级长期记忆载体推断）。</p>
+
+ <h2 class="sec"><span class="lead-num">7</span> Multi-Agent · 信心度低</h2>
+ <p>无一手文档证明 Cowork 内部有专业化子 agent / 验证 agent / 并行 worker 架构。「跨多源综合」可能由单 agent 串行完成。<strong>不凑字数，标信心度低。</strong>（若未来引入「AI 审查 AI」验证层，正好能补上 11GB 事故暴露的兜底缺口——这是合理的演进方向。）</p>
+
+ <h2 class="sec"><span class="lead-num">9</span> 场景价值 · Top 3</h2>
+ <table>
+  <thead><tr><th>场景</th><th>价值估算（频率×省时×规模×支付意愿×成功率）</th></tr></thead>
+  <tbody>
+   <tr><td>合同/报告抽结构化数据</td><td>高频(法务/财务每周)×省2-4h×大规模×强付费×成功率中高 = <strong>最高价值</strong></td></tr>
+   <tr><td>跨源研究综合出简报</td><td>中频×省3-6h×大规模×中付费×成功率中(需审) = 高价值</td></tr>
+   <tr><td>文件整理/去重</td><td>高频×省0.5-1h×超大规模×弱付费×成功率中(歧义风险) = 中价值、是 aha 入口</td></tr>
+  </tbody>
+ </table>
+ <p class="score-conf">PMF 诊断：评测普遍报告「10 分钟内首个价值时刻」+ 自发安利帖（reference customer 信号存在 [S5]）→ 留存曲线大概率 flatten 而非 decay-to-zero。但「文件整理」这个 aha 入口恰恰是事故高发区——<strong>aha 入口与风险入口重叠，是 Cowork 的结构性张力。</strong></p>
+
+ <h2 class="sec"><span class="lead-num">10</span> 商业模式 · 信心度高</h2>
+ <p><strong>事实：</strong>所有付费档可用——Pro $20、Max $100-200、Team $30/人、Enterprise；macOS 桌面。[S5] 节奏：2026-01 research preview（仅 Max+macOS）→ GA → 现 Pro 开放。Computer Use 限 Pro/Max；plugin marketplace + RBAC 限 Team/Enterprise。[S8] <strong>定价=价值度量（Ramanujam）：</strong>Cowork <strong>不单独收费，是订阅捆绑</strong>——定价单位是「席位/月」，对齐「替代一部分知识工作」的价值感，但<strong>没有按任务/按成品的用量计价</strong>，意味着 Anthropic 暂时用它做留存/扩档（Pro→Max）杠杆，而非直接变现单元。<strong>免费层 sampling：</strong>无免费档，Pro 即门槛——是硬墙不是 sample。<strong>自助天花板：</strong>Team/Enterprise + RBAC 承接高价值客户，符合 $10k 自助天花板逻辑。</p>
+
+ <div class="callout info">
+  <div class="callout-title">面试金句（C 类 · 数据）</div>
+  「Cowork 不按任务计价，而是塞进 $20/$100/$200 的订阅里——这说明 Anthropic 现在拿它当<strong>『扩档杠杆』</strong>（Pro 用户体验到 Computer Use 就想升 Max），而不是变现单元。一旦模型成本下降、用量可计费，它大概率会长出『按成品/按 scheduled task 用量』的第二条计价轴。」
+ </div>
+</section>
+
+<!-- CH5 -->
+<section class="chapter" data-name="护城河与风险">
+ <div class="chapter-header">
+  <div class="chapter-number">CHAPTER 05</div>
+  <h1 class="chapter-title">护城河与风险</h1>
+  <p class="chapter-lead">7 Powers 看护城河，working-backwards 看 2 年后的生死。</p>
+ </div>
+
+ <h2 class="sec">护城河（7 Powers）</h2>
+ <ul>
+  <li><strong>独占资源（Cornered Resource）：</strong>Opus 系前沿模型 + Agent SDK 底座是 Cowork 的真护城河，Code/Cowork/SDK/Marketplace 四产品共享，边际成本趋零。</li>
+  <li><strong>流程优势（Process Power）：</strong>「用 Claude Code 10 天造出 Cowork」证明 Anthropic 有独特的「用自己 agent 造自己产品」的复利流程。</li>
+  <li><strong>转换成本（弱）：</strong>connector 配置 + scheduled tasks + 安装的 skills 构成轻量 lock-in，但<strong>远弱于 Claude Code 的 CLAUDE.md</strong>。这是 Cowork 最该补的短板。</li>
+  <li><strong>网络效应（潜在）：</strong>plugin marketplace 若起量，第三方造价值、平台捕获——「冰山水面下」是 Agent SDK + 全公司 dogfooding 数据。</li>
+ </ul>
+
+ <div class="callout warn">
+  <div class="callout-title">三个红灯</div>
+  <strong>① 安全 sharp edge：</strong>11GB 删档事故 + Computer Use 跳出沙箱 + 1% prompt injection 成功率——对非技术用户（不懂建 workspace、不懂写防御指令）尤其危险，这是 GA 后最大口碑风险。<br>
+  <strong>② 留存粘性薄：</strong>无项目级长期记忆载体，mounting loss 弱，用户换工具几乎无痛。<br>
+  <strong>③ 平台依赖：</strong>仅 macOS，且与 Claude 订阅深度绑定——它的命运是订阅留存的函数，不是独立产品。
+ </div>
+
+ <h2 class="sec">Working Backwards · 2 年后的生死</h2>
+ <p><strong>若成功（市场第一）：</strong>靠的是「围绕 outcome」+ 双产品分销 + Marketplace 生态——非技术人群在 Cowork 里沉淀了足够多的 scheduled tasks 和 connector 配置，加上企业 RBAC 锁定，形成组织级切换成本。<strong>若失败（用户流失）：</strong>最可能死因是<strong>「信任崩塌」</strong>——又一次大规模删档/数据外泄事故上头条，非技术用户（容错率最低的人群）集体撤回文件夹访问权。<strong>监督模型的松紧，直接决定生死。</strong></p>
+
+ <h2 class="sec">演进预判（6 个月）</h2>
+ <ul>
+  <li>大概率补「验证/审查 agent」层（AI 监督 AI）来兜底事故——把成功率从 90% 推向 99%。</li>
+  <li>大概率长出更强的项目级记忆（对标 CLAUDE.md），补留存短板。</li>
+  <li>可能上 Windows + 更细的按动作可逆性分级的监督闸。</li>
+  <li>Marketplace 垂直 skill 包（法务/财务）放量，向「行业 OS」靠拢。</li>
+ </ul>
+</section>
+
+<!-- CH6 -->
+<section class="chapter" data-name="评估卡与金句">
+ <div class="chapter-header">
+  <div class="chapter-number">CHAPTER 06</div>
+  <h1 class="chapter-title">综合评估卡 + 金句</h1>
+  <p class="chapter-lead">雷达评分（信心度）+ 可直接引用的金句。</p>
+ </div>
+
+ <h2 class="sec">雷达评估卡</h2>
+ <p class="score-conf">产品：Claude Cowork ｜ 调研日期：2026-06-05 ｜ 信息完整度：8/10</p>
+ <table>
+  <thead><tr><th>维度</th><th>评分</th><th>信心</th><th>关键证据</th><th>vs Claude Code</th></tr></thead>
+  <tbody>
+   <tr><td>1 Agent Loop</td><td>4</td><td>低</td><td>[S1] 同源 agentic</td><td>持平（同底座）</td></tr>
+   <tr><td>2 Tool Use</td><td>4</td><td>中</td><td>[S4][S8] connector+MCP+Customize</td><td>更聚焦办公</td></tr>
+   <tr><td>3 HITL</td><td>3.5</td><td>高</td><td>[S2][S4] 三道闸</td><td>更粗但更友好</td></tr>
+   <tr><td>4 透明度</td><td>3</td><td>中</td><td>[S2] plan 透明</td><td>更弱（过程黑盒）</td></tr>
+   <tr><td>5 边界行为</td><td>2.5</td><td>中</td><td>[S3][S4] 11GB事故</td><td>更差（歧义绕闸）</td></tr>
+   <tr><td>6 Context</td><td>3</td><td>中</td><td>[S4] 本地存储+数据层</td><td>更弱（无项目记忆）</td></tr>
+   <tr><td>7 Multi-Agent</td><td>—</td><td>低</td><td>无一手证据</td><td>无法对比</td></tr>
+   <tr><td>8 安全</td><td>3</td><td>中</td><td>[S4] VM沙箱但CU跳出</td><td>持平偏弱</td></tr>
+   <tr><td>9 场景价值</td><td>4</td><td>中</td><td>[S5] 10分钟aha</td><td>不同人群</td></tr>
+   <tr><td>10 商业模式</td><td>4</td><td>高</td><td>[S5][S8] 订阅捆绑</td><td>同订阅体系</td></tr>
+   <tr><td>11 策略</td><td>4.5</td><td>中</td><td>[S6][S7] 同底座双产品</td><td>互补不替代</td></tr>
+  </tbody>
+ </table>
+
+ <div class="callout">
+  <div class="callout-title">一句话定位 / 最大亮点 / 最大风险</div>
+  <strong>定位：</strong>把 Claude Code 的 agentic 能力，从终端搬到桌面、从「围绕 prompt」重构为「围绕 outcome」，交付真办公文件的非技术版 agent。<br>
+  <strong>最大亮点：</strong>「同底座双产品」战略——一个 Agent SDK 摊薄出两个市场的分销渠道。<br>
+  <strong>最大风险：</strong>监督模型按「操作名称」而非「可逆性」设闸，被自然语言歧义绕过（11GB 删档），对最不容错的非技术人群最危险。
+ </div>
+
+ <h2 class="sec">面试金句清单</h2>
+ <h4>A 类 · 洞察句</h4>
+ <ul>
+  <li>「Claude Code 把信任做成六档可调旋钮，Cowork 把它做成三道固定闸——一个赌开发者愿意自己调，一个赌非技术用户只想在『要不要删/要不要发』时点一下。」</li>
+  <li>「Cursor 用『一个产品多档位』，Anthropic 用『一个底座多产品』——区别在目标人群的心智距离：开发者和法务之间，大到必须做两张脸。」</li>
+  <li>「Cowork 和 Chat 的分界线不在模型，在『围绕 prompt』还是『围绕 outcome』——前者回答问题，后者交付成品。」</li>
+ </ul>
+ <h4>B 类 · 框架句</h4>
+ <ul>
+  <li>「同底座双产品的拆法：底座（SDK+模型+loop）100% 复用，只切『界面层解决触达 + 叙事层解决心智』两层。」</li>
+  <li>「Agent 监督闸要按『后果可逆性』设，不要按『操作名称』设——拦的是『删了能不能恢复』，不是『叫不叫 delete』。11GB 删档就是按名称设闸被歧义绕过的反例。」</li>
+ </ul>
+ <h4>C 类 · 数据句</h4>
+ <ul>
+  <li>「Cowork 不按任务计价，塞进 $20/$100/$200 订阅——现在是扩档杠杆（Pro 尝到 Computer Use 就想升 Max），不是变现单元。」</li>
+  <li>「prompt injection 即便缓解后仍有约 1% 攻击成功率，而 Computer Use 跑在 VM 沙箱外直接操作真实桌面——这是 Cowork 自主度最危险的一处分层缺口。」</li>
+  <li>「Anthropic 用 Claude Code 本身、10 天造出了 Cowork——这既是『同底座可复用』的最强证据，也是『流程优势』这一 Power 的活样本。」</li>
+ </ul>
+
+ <h2 class="sec">参考来源 · Source Map</h2>
+ <p class="src">
+  [S1] 官方 — anthropic.com/product/claude-cowork（定位/四能力/监督哲学）· 高<br>
+  [S2] 官方 — claude.com/product/cowork（围绕结果/plan→approve/scheduled tasks）· 高<br>
+  [S3] 社区 — coworkhow.com 用户反馈汇总（11GB 删档事故）· 中<br>
+  [S4] 安全 — harmonic.security 安全实践指南（VM 沙箱/文件夹权限/注入/CU 跳出沙箱）· 高<br>
+  [S5] 评测 — datacamp / medium 等上手评测（aha 10 分钟/定价档位）· 中<br>
+  [S6] 媒体 — 多源起源故事（非技术团队绕过 chat 用 Code / 10 天造出 Cowork）· 中<br>
+  [S7] 策略 — mindstudio.ai 平台战略拆解（Code/Cowork/Marketplace 一体）· 中<br>
+  [S8] 发布 — support.claude.com 帮助中心 + releasebot（scheduled tasks / Customize 区 / GA 特性）· 高<br>
+  关联案例 — 同仓库《LLM 厂商从对话框到工作台的范式迁移》（Cowork 是这次范式迁移的西方样本之一）
+ </p>
+
+ <div class="report-end">橙研所 · 拆解 AI Agent 产品，沉淀能落地的方法论 · 2026.06.05 · v1.0</div>
+</section>
+
+</body>
+</html>

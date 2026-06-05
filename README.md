@@ -18,6 +18,8 @@ AI-native 时代有两类同样稀缺的样本：
 | 02 | [Anthropic 产品团队精读](./anthropic-pm-team/) | 产品组织 · Cat Wu 播客访谈拆解 | 指标驱动替代 PRD / 5 个 PM team 分工 / 有产品品味的工程师 |
 | 03 | [Planning with Files](./planning-with-files/) | 产品形态 · Context Engineering 的 Skill 编码 | 双态 Hook 架构 / 注意力操控 / 安全演化 / 22K star 增长飞轮 |
 | 04 | [Viktor · AI Coworker](./viktor/) | 产品 × 商业 · 嵌入 Slack/Teams 的 AI 员工 | BP 级尽调 / 云端沙箱护城河 / PLG→SLG 单位经济 / Marketing as a Trading Book |
+| 05 | [对话框 → 工作台 · 范式迁移](./llm-chatbox-to-workspace/) | 产品趋势 · 四大厂同季度的同步迁移 | 5 个共享 DNA / 护城河迁移到分发与供给侧 / 为什么是 2026 上半年 |
+| 06 | [Claude Cowork 拆解](./claude-cowork/) | 产品拆解 · Anthropic 的非技术版 Claude Code | 同底座双产品分野 / 可逆性监督模型 / 一个 Agent SDK 摊出两个市场 |
 
 ## 推荐阅读顺序
 

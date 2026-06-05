@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>从对话框到工作台 · LLM 厂商范式迁移 · 橙皮书</title>
+<style>
+:root{--orange-deep:#E85D04;--orange-vivid:#FF6B35;--orange-soft:#FFB088;--orange-bg:#FFF4EC;--orange-line:#FFE0CC;--ink:#1A1A1A;--gray-strong:#3D3D3D;--gray:#6B6B6B;--gray-light:#B8B8B8;--bg-soft:#FAFAFA;--border:#ECECEC;--code-bg:#1F1F1F;--code-fg:#E6E6E6;}
+@page{size:A4;margin:22mm 18mm 22mm 18mm;
+ @top-left{content:string(chapter-name);font-family:"PingFang SC","Hiragino Sans GB",-apple-system,sans-serif;font-size:8.5pt;color:var(--gray);letter-spacing:0.05em;}
+ @top-right{content:"对话框 → 工作台";font-family:"PingFang SC",-apple-system,sans-serif;font-size:8.5pt;color:var(--gray);}
+ @bottom-right{content:counter(page);font-family:"SF Mono",Menlo,monospace;font-size:9pt;color:var(--orange-deep);font-weight:600;}
+ @bottom-left{content:"© 2026 · 橙研所 · libaoming2@gmail.com";font-family:"PingFang SC",sans-serif;font-size:7.5pt;color:var(--gray-light);}}
+@page :first{margin:0;@top-left{content:none;}@top-right{content:none;}@bottom-left{content:none;}@bottom-right{content:none;}}
+@page toc{@top-left{content:"目录";}}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink);font-size:10.5pt;line-height:1.72;font-weight:400;-webkit-font-smoothing:antialiased;}
+.cover{page-break-after:always;position:relative;width:210mm;height:297mm;margin:0;padding:0;background:linear-gradient(135deg,#E85D04 0%,#FF6B35 50%,#FF8C42 100%);color:#fff;overflow:hidden;}
+.cover::before{content:"";position:absolute;top:-60mm;right:-60mm;width:180mm;height:180mm;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.18),transparent 70%);}
+.cover::after{content:"";position:absolute;bottom:-40mm;left:-30mm;width:120mm;height:120mm;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.12),transparent 70%);}
+.cover-inner{position:relative;z-index:2;padding:32mm 24mm;height:100%;display:flex;flex-direction:column;justify-content:space-between;}
+.cover-badge{display:inline-block;padding:6pt 14pt;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.4);border-radius:100pt;font-size:9pt;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;}
+.cover-title{font-size:46pt;font-weight:800;line-height:1.08;margin-top:70mm;letter-spacing:-0.02em;}
+.cover-title .accent{display:block;color:#FFE0CC;font-size:18pt;font-weight:400;margin-top:6mm;letter-spacing:0.02em;line-height:1.45;}
+.cover-sub{margin-top:12mm;font-size:13pt;font-weight:300;max-width:148mm;line-height:1.55;color:rgba(255,255,255,0.95);}
+.cover-meta{border-top:1px solid rgba(255,255,255,0.3);padding-top:6mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:9.5pt;color:rgba(255,255,255,0.9);}
+.cover-meta-block{line-height:1.6;}
+.cover-meta-block .k{display:block;font-size:7.5pt;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:2pt;}
+.cover-tag-row{margin-top:6mm;display:flex;gap:8pt;}
+.cover-tag{display:inline-block;padding:3pt 10pt;background:rgba(0,0,0,0.18);border-radius:4pt;font-size:8.5pt;font-family:"SF Mono",Menlo,monospace;}
+.toc{page:toc;page-break-after:always;}
+.toc h2{font-size:26pt;font-weight:700;color:var(--ink);margin:0 0 4mm 0;letter-spacing:-0.01em;}
+.toc-line{width:30mm;height:3pt;background:var(--orange-deep);margin-bottom:12mm;}
+.toc ol{list-style:none;padding:0;margin:0;counter-reset:toc;}
+.toc ol li{counter-increment:toc;display:flex;align-items:baseline;padding:5pt 0;border-bottom:1px dashed var(--border);font-size:11pt;}
+.toc ol li::before{content:counter(toc,decimal-leading-zero);font-family:"SF Mono",Menlo,monospace;font-size:9pt;color:var(--orange-deep);width:16mm;font-weight:600;}
+.toc ol li .title{flex:1;color:var(--gray-strong);font-weight:500;}
+.toc ol li .sub{color:var(--gray);font-size:9.5pt;margin-left:8pt;}
+.chapter{page-break-before:always;string-set:chapter-name attr(data-name);}
+.chapter-header{margin-bottom:14mm;padding-bottom:8mm;border-bottom:2pt solid var(--ink);position:relative;}
+.chapter-number{display:inline-block;font-family:"SF Mono",Menlo,monospace;font-size:10pt;color:var(--orange-deep);font-weight:700;letter-spacing:0.2em;margin-bottom:4mm;}
+.chapter-title{font-size:30pt;font-weight:800;color:var(--ink);margin:0;line-height:1.15;letter-spacing:-0.02em;}
+.chapter-lead{margin-top:5mm;font-size:11.5pt;color:var(--gray);line-height:1.6;font-weight:300;}
+h2.sec{font-size:17pt;font-weight:700;margin:12mm 0 4mm;color:var(--ink);padding-left:4mm;border-left:4pt solid var(--orange-deep);line-height:1.3;}
+h3.subsec{font-size:12pt;font-weight:600;margin:8mm 0 3mm;color:var(--gray-strong);}
+h4{font-size:10.5pt;font-weight:600;margin:5mm 0 2mm;color:var(--orange-deep);text-transform:uppercase;letter-spacing:0.08em;}
+p{margin:0 0 3mm 0;}
+ul,ol{padding-left:6mm;margin:0 0 4mm 0;}
+ul li,ol li{margin-bottom:1.5mm;}
+ul li::marker{color:var(--orange-deep);}
+table{width:100%;border-collapse:collapse;margin:4mm 0 6mm;font-size:9.5pt;page-break-inside:avoid;}
+thead{background:var(--ink);color:#fff;}
+thead th{padding:3mm 3mm;text-align:left;font-weight:600;font-size:9pt;letter-spacing:0.04em;}
+tbody td{padding:2.5mm 3mm;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55;}
+tbody tr:nth-child(even){background:var(--bg-soft);}
+tbody tr:last-child td{border-bottom:none;}
+td code,th code{background:rgba(232,93,4,0.08);color:var(--orange-deep);padding:0 4pt;border-radius:3pt;font-size:9pt;}
+code{font-family:"SF Mono",Menlo,monospace;font-size:9pt;background:rgba(232,93,4,0.08);color:var(--orange-deep);padding:0 4pt;border-radius:3pt;}
+.callout{margin:5mm 0;padding:4mm 5mm;background:var(--orange-bg);border-left:4pt solid var(--orange-deep);border-radius:0 4pt 4pt 0;font-size:10pt;line-height:1.65;page-break-inside:avoid;}
+.callout.info{background:#F0F7FF;border-left-color:#2C7BE5;}
+.callout.warn{background:#FFF8E1;border-left-color:#F5A623;}
+.callout-title{font-weight:700;color:var(--orange-deep);margin-bottom:2mm;font-size:9.5pt;letter-spacing:0.05em;text-transform:uppercase;}
+.callout.info .callout-title{color:#2C7BE5;}
+.callout.warn .callout-title{color:#C8861F;}
+blockquote{margin:4mm 0;padding:3mm 5mm;border-left:3pt solid var(--orange-soft);color:var(--gray-strong);font-style:italic;font-size:10.5pt;background:var(--bg-soft);}
+.pull-quote{margin:8mm 0;padding:8mm;text-align:center;font-size:14pt;font-weight:600;color:var(--orange-deep);border-top:2pt solid var(--orange-deep);border-bottom:2pt solid var(--orange-deep);line-height:1.5;page-break-inside:avoid;}
+.stats{display:flex;gap:4mm;margin:5mm 0;}
+.stat-card{flex:1;padding:4mm;background:var(--bg-soft);border-top:3pt solid var(--orange-deep);border-radius:0 0 4pt 4pt;}
+.stat-card .num{font-size:18pt;font-weight:800;color:var(--orange-deep);line-height:1.05;font-family:"SF Mono",Menlo,monospace;}
+.stat-card .label{margin-top:2mm;font-size:8.5pt;color:var(--gray);line-height:1.4;}
+hr{border:none;height:1px;background:var(--border);margin:8mm 0;}
+.tag{display:inline-block;padding:1pt 7pt;background:var(--orange-bg);color:var(--orange-deep);border-radius:100pt;font-size:8pt;margin-right:4pt;font-weight:500;}
+.report-end{margin-top:12mm;padding:6mm 0;text-align:center;border-top:1pt solid var(--border);color:var(--gray-light);font-size:9pt;}
+strong{color:var(--ink);font-weight:700;}
+.lead-num{display:inline-block;width:7mm;height:7mm;line-height:7mm;text-align:center;background:var(--orange-deep);color:#fff;border-radius:50%;font-family:"SF Mono",Menlo,monospace;font-size:9pt;font-weight:700;margin-right:3pt;}
+.src{font-size:8.5pt;color:var(--gray);font-family:"SF Mono",Menlo,monospace;word-break:break-all;}
+</style>
+</head>
+<body>
+
+<div class="cover">
+ <div class="cover-inner">
+  <div><div class="cover-badge">AGENT 拆解 · Vol. 03</div></div>
+  <div>
+   <h1 class="cover-title">对话框死了<span class="accent">2026 上半年，四家大厂在同一个季度<br>把「聊天框」改成了「工作台」</span></h1>
+   <p class="cover-sub">Anthropic Cowork · 腾讯 WorkBuddy · 阿里 QoderWork · 月之暗面 Kimi Work。<br>拆这次同步范式迁移的 5 个共享 DNA，看护城河为何落在分发与供给侧。</p>
+   <div class="cover-tag-row">
+    <span class="cover-tag">#产品拆解</span>
+    <span class="cover-tag">#desktop-agent</span>
+    <span class="cover-tag">#范式迁移</span>
+   </div>
+  </div>
+  <div class="cover-meta">
+   <div class="cover-meta-block"><span class="k">Author</span>橙研所 · with Claude Code</div>
+   <div class="cover-meta-block"><span class="k">Date</span>2026 · 06 · 05</div>
+   <div class="cover-meta-block"><span class="k">Version</span>v1.0</div>
+  </div>
+ </div>
+</div>
+
+<section class="toc">
+ <h2>目录</h2>
+ <div class="toc-line"></div>
+ <ol>
+  <li><span class="title">现象</span><span class="sub">不是 4 个产品，是一次同步迁移</span></li>
+  <li><span class="title">5 个共享 DNA</span><span class="sub">剥掉品牌后它们长得一样</span></li>
+  <li><span class="title">分化与护城河</span><span class="sub">差异在分发与供给侧</span></li>
+  <li><span class="title">为什么是现在</span><span class="sub">四条技术曲线的交汇</span></li>
+  <li><span class="title">开放问题</span><span class="sub">护城河之问与可靠性 gap</span></li>
+ </ol>
+ <div class="callout warn" style="margin-top:16mm;">
+  <div class="callout-title">尽调提醒 · 别认错产品</div>
+  <strong>Kimi Work</strong>（6/3 本地桌面 Agent）与更早的 <strong>KimiClaw</strong>（2/15 云端、锁 K2.5）在部分媒体报道里被混为一谈。本报告以月之暗面 6/3 官方口径的本地 Kimi Work 为准。
+ </div>
+ <div class="callout info" style="margin-top:6mm;">
+  <div class="callout-title">阅读建议</div>
+  约 6 页，预计 10 分钟。第 2 章（共享 DNA）+ 第 3 章（护城河对照表）是范式骨架；赶时间直接看第 2、3 章。
+ </div>
+</section>
+
+<!-- CH1 -->
+<section class="chapter" data-name="现象">
+ <div class="chapter-header">
+  <div class="chapter-number">CHAPTER 01</div>
+  <h1 class="chapter-title">现象：不是 4 个产品，是一次同步迁移</h1>
+  <p class="chapter-lead">把发布时间拉成一条线，趋势的"密集"才看得清。产品的核心动词，从「回答」集体换成了「交付」。</p>
+ </div>
+
+ <p>2025 年大家还在比谁的对话框更聪明；2026 上半年，主流厂商不约而同地把产品形态从<strong>聊天框</strong>改成了<strong>桌面工作台</strong>——你给目标，它在你的电脑上、本地文件里、日常应用中自己干活，最后交付一份成品。</p>
+
+ <table>
+  <thead><tr><th>产品</th><th>厂商</th><th>发布节点</th><th>一句话定位</th></tr></thead>
+  <tbody>
+   <tr><td><strong>Claude Cowork</strong></td><td>Anthropic</td><td>01 preview → 04-09 GA</td><td>基于 Agent SDK 的"非技术版 Claude Code"，文档密集型知识工作</td></tr>
+   <tr><td><strong>WorkBuddy</strong></td><td>腾讯（CodeBuddy 团队）</td><td>03-09</td><td>100+ 领域专家虚拟团队，接微信/IM，本地沙箱执行</td></tr>
+   <tr><td><strong>QoderWork</strong></td><td>阿里（Qoder）</td><td>上半年全量开放</td><td>桌面通用 Agent，内置 MCP + Skills 市场，本地处理</td></tr>
+   <tr><td><strong>Kimi Work</strong></td><td>月之暗面</td><td>06-03 Beta</td><td>Kimi Code 内核，最多 300 子 agent 并行，预装建站/PPT skills</td></tr>
+   <tr><td>workspace agents</td><td>OpenAI（对照）</td><td>上半年</td><td>西方阵营同步动作，定义一致</td></tr>
+  </tbody>
+ </table>
+
+ <div class="callout">
+  <div class="callout-title">关键认知</div>
+  这是一次<strong>中美主流厂商在 2026 上半年的集体动作</strong>，不是某一家的孤立产品。当四家独立公司在同一季度做出同样的形态选择，背后一定有正在成熟的共同技术前提（见第 4 章）——对判断"窗口期"很重要。
+ </div>
+</section>
+
+<!-- CH2 -->
+<section class="chapter" data-name="5 个共享 DNA">
+ <div class="chapter-header">
+  <div class="chapter-number">CHAPTER 02</div>
+  <h1 class="chapter-title">5 个共享 DNA</h1>
+  <p class="chapter-lead">剥掉品牌，这 4+1 个产品长得惊人地像。这些共性，就是这一代产品的范式定义。</p>
+ </div>
+
+ <h2 class="sec"><span class="lead-num">1</span> 交付界面，而非聊天界面</h2>
+ <p>核心动词从"回答"变成"交付"——产出的是 Word/Excel/PPT/PDF/整理好的文件夹，不是一段对话气泡。知乎拆 WorkBuddy 那篇标题最精准：<strong>"把 Agent runtime 换成了结果交付界面"</strong>。</p>
+
+ <h2 class="sec"><span class="lead-num">2</span> 本地化落地</h2>
+ <p>全部强调"读你电脑上的本地文件、调用你日常用的应用"。Cowork 直接操作 local files/folders；QoderWork 主打"敏感文档不离开本机"；WorkBuddy 是"本地沙箱执行 + 安全网关"。<strong>战场从云端对话搬到了你的桌面。</strong></p>
+
+ <h2 class="sec"><span class="lead-num">3</span> 多 agent / 专家编排</h2>
+ <p>这是和 2023–2025"单聊天机器人"最大的分野。三种组织隐喻：</p>
+ <table>
+  <thead><tr><th>隐喻</th><th>代表</th><th>含义</th></tr></thead>
+  <tbody>
+   <tr><td>子 agent 集群</td><td>Kimi Work</td><td>按任务复杂度自动拉起最多 300 个 sub-agent 并行</td></tr>
+   <tr><td>专家团队</td><td>WorkBuddy</td><td>100+ 领域专家，运营/设计/数据/开发分角色</td></tr>
+   <tr><td>单 agent + skills</td><td>Claude Cowork</td><td>一个 agent 调度技能，偏克制</td></tr>
+  </tbody>
+ </table>
+
+ <h2 class="sec"><span class="lead-num">4</span> Skills + MCP 可扩展生态</h2>
+ <p>QoderWork 内置 MCP + 可自定义 Skills + 社区技能市场；Kimi Work 预装建站/PPT skills；Cowork 把 skills/plugins/connectors 收进一个 Customize 面板。<strong>Skill 成了这一代产品的"应用商店"。</strong></p>
+
+ <h2 class="sec"><span class="lead-num">5</span> 免部署、降门槛</h2>
+ <p>全部强调"装上就用、无需命令行/环境配置"，目标用户从开发者下沉到<strong>研究员、分析师、运营、法务、财务</strong>。Cowork 官方原话：它和 Claude Code 的区别是<strong>"围绕结果构建（built around the outcome）"</strong>，而非围绕单条 prompt。</p>
+</section>
+
+<!-- CH3 -->
+<section class="chapter" data-name="分化与护城河">
+ <div class="chapter-header">
+  <div class="chapter-number">CHAPTER 03</div>
+  <h1 class="chapter-title">分化与护城河：差异在分发与供给侧</h1>
+  <p class="chapter-lead">共性是范式，差异才是战略。这张表是做竞品判断时真正该盯的。</p>
+ </div>
+
+ <table>
+  <thead><tr><th>维度</th><th>Claude Cowork</th><th>WorkBuddy</th><th>QoderWork</th><th>Kimi Work</th></tr></thead>
+  <tbody>
+   <tr><td>模型策略</td><td>锁 Claude</td><td><strong>多模型调度</strong></td><td>通义系为主</td><td>锁 Kimi 内核</td></tr>
+   <tr><td>组织隐喻</td><td>单 agent+skills</td><td><strong>专家团队(100+)</strong></td><td>通用 agent+skills</td><td>子 agent 集群(300)</td></tr>
+   <tr><td>分发渠道</td><td>桌面 App</td><td><strong>微信/企微/IM/小程序</strong></td><td>桌面 App</td><td>桌面 App</td></tr>
+   <tr><td>核心赌注</td><td>模型+品牌信任</td><td>社交分发+专家供给</td><td>云生态+企业安全</td><td>并行算力+垂直数据库</td></tr>
+   <tr><td>目标人群</td><td>海外知识工作者</td><td>中国办公场景</td><td>企业+个人</td><td>知识工作者</td></tr>
+  </tbody>
+ </table>
+
+ <h2 class="sec">两条关键结论</h2>
+ <ul>
+  <li><strong>真正的差异化不在"能不能干活"，而在分发和供给侧。</strong>模型能力正在拉平，腾讯赌"微信 10 亿入口 + 100 专家供给"，阿里赌"云 + 企业安全合规"，月暗赌"并行算力 + 专有垂直数据库"。</li>
+  <li><strong>同质化已经开始。</strong>独立评测已吐槽 Kimi 复杂任务"频繁 timeout、部分功能与宣传不符"——说明大家都在抢发，可靠性还没追上叙事。</li>
+ </ul>
+
+ <div class="pull-quote">当人人都能干活、人人都有 skills 市场，<br>护城河只剩三样：分发、专有数据、信任。</div>
+</section>
+
+<!-- CH4 -->
+<section class="chapter" data-name="为什么是现在">
+ <div class="chapter-header">
+  <div class="chapter-number">CHAPTER 04</div>
+  <h1 class="chapter-title">为什么偏偏是 2026 上半年同时发生</h1>
+  <p class="chapter-lead">不是巧合，是几条技术曲线在同一时刻交汇。这决定了入局的窗口期判断。</p>
+ </div>
+
+ <table>
+  <thead><tr><th>驱动力</th><th>解锁了什么</th></tr></thead>
+  <tbody>
+   <tr><td><strong>Computer Use 2026 成标配</strong></td><td>agent 能像人一样操作浏览器/桌面软件，"本地干活"第一次可行</td></tr>
+   <tr><td><strong>Agent SDK / harness 范式成熟</strong></td><td>Cowork 直接建在 Claude Agent SDK 上；harness 工程化让多步任务可靠</td></tr>
+   <tr><td><strong>Skills 渐进式披露</strong></td><td>启动只载 YAML、按需载脚本，解决了"预装上百技能"的 token 经济学</td></tr>
+   <tr><td><strong>付费意愿验证</strong></td><td>知识工作者愿为"交付结果"付费（Cowork 全付费档，最高 $200/mo）</td></tr>
+  </tbody>
+ </table>
+
+ <div class="callout info">
+  <div class="callout-title">范式印证</div>
+  这些产品底层全是 <strong>Agent SDK + Skills + 编排 loops</strong>。换句话说：决定下一代产品形态的，不再是"模型多大"，而是"把模型工程化成可靠多步执行"的那套 harness 范式——四家大厂的产品，地基是同一套工程方法。
+ </div>
+</section>
+
+<!-- CH5 -->
+<section class="chapter" data-name="开放问题">
+ <div class="chapter-header">
+  <div class="chapter-number">CHAPTER 05</div>
+  <h1 class="chapter-title">开放问题：值得继续盯的三件事</h1>
+  <p class="chapter-lead">调研给答案，更给好问题。这三个决定谁能在这条赛道活下来。</p>
+ </div>
+
+ <h2 class="sec"><span class="lead-num">1</span> 护城河之问</h2>
+ <p>当模型能力拉平、人人都有 skills 市场，工作台的护城河到底是<strong>分发</strong>（微信这类超级入口）、<strong>专有数据</strong>（垂直库），还是<strong>信任</strong>（数据不出本机）？这决定一家公司该把资源砸在哪一头——技术本身大概率不是答案。</p>
+
+ <h2 class="sec"><span class="lead-num">2</span> 可靠性 vs 叙事的 gap</h2>
+ <p>Kimi 被吐槽 timeout——"300 子 agent 并行"的营销话术，和真实交付质量之间有多大差距？这是整条赛道的共同软肋：<strong>抢发节奏下，可靠性还没追上叙事。谁能用可验证的交付质量做卖点，而非堆 agent 数量，谁就拿到差异化。</strong></p>
+
+ <h2 class="sec"><span class="lead-num">3</span> 渠道即壁垒</h2>
+ <p>WorkBuddy 接微信、其他家发桌面 App——<strong>"agent 长在哪个入口"可能比"agent 多聪明"更决定生死。</strong>对后来者而言，找到一个超级入口短期碰不到的垂直渠道，往往比拼通用能力更现实。</p>
+
+ <div class="pull-quote">能力是通用的，<br>护城河长在分发、数据与信任里。</div>
+
+ <h2 class="sec">参考来源</h2>
+ <p class="src">
+  Claude Cowork 官方 — https://www.anthropic.com/product/claude-cowork<br>
+  腾讯 WorkBuddy 官方 — https://workbuddy.tencent.com/<br>
+  WorkBuddy 深度拆解（知乎）— https://zhuanlan.zhihu.com/p/2014672993285071304<br>
+  QoderWork 官方 — https://qoder.com/qoderwork<br>
+  Kimi Work 内测报道（站长之家）— https://www.chinaz.com/ainews/28624.shtml<br>
+  OpenAI workspace agents — https://openai.com/index/introducing-workspace-agents-in-chatgpt/<br>
+  36氪《30 个 AI Agent 三趋势》— https://36kr.com/p/3701445354074249
+ </p>
+
+ <div class="report-end">橙研所 · 拆解 AI Agent 产品，沉淀能落地的方法论 · 2026.06.05 · v1.0</div>
+</section>
+
+</body>
+</html>
